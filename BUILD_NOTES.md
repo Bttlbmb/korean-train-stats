@@ -125,7 +125,7 @@ A calendar month gets a page at `<year>-<month>/` when every date has a day file
 
 ### Stats page
 
-`stats/` uses `data/stats.json`. It appears when the export contains a usable frame. The frame selector keeps the choice in the URL, such as `?range=week`. The default is the rolling month when it has reports. Each frame with reports contains its figures, a delay distribution, a breakdown by service group, and the weekday and departure-hour grid when departure times are known. A complete date with zero reports has an archive page but no Stats frame for that day.
+`stats/` uses `data/stats.json`. The build generates the page when the export contains a usable frame. The site navigation omits Stats while the page is in development. The frame selector keeps the choice in the URL, such as `?range=week`. The default is the rolling month when it has reports. Each frame with reports contains its figures, a delay distribution, a breakdown by service group, and the weekday and departure-hour grid when departure times are known. A complete date with zero reports has an archive page but no Stats frame for that day.
 
 The heatmap groups arrival reports by the operating weekday and scheduled departure hour at the train’s origin. Its colors compare the share more than 5 minutes late with the frame or selected train type’s own average. Green indicates fewer late arrivals and orange more. Insufficient samples are hatched. The best and worst qualifying cells are named. A type selector uses data from the same Stats export.
 

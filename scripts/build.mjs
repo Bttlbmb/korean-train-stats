@@ -105,8 +105,8 @@ const preview=(info,address,ko)=>[['og:type','website'],['og:site_name','Korean 
  .map(([property,content])=>`  <meta property="${property}" content="${esc(content)}">`).join('\n')+'\n  <meta name="twitter:card" content="summary_large_image">';
 // One link to the same page in the other language, drawn as two cells. Both names always show; the current one is filled.
 const languageSwitch=(address,ko)=>`<a class="language-switch" lang="${ko?'en':'ko'}" hreflang="${ko?'en':'ko'}" href="${ko?(address||'./'):'ko/'+address}" aria-label="${ko?'English':'한국어'}"><span lang="en"${ko?'':' class="on"'}>EN</span><span lang="ko"${ko?' class="on"':''}>한국어</span></a>`;
-// The list pages and the Stats page as header buttons. The front page shows them on every screen; other pages show them above 640 pixels (the .desktop-nav rule in styles.css) and, at 640 pixels and below, above the footer (cls 'footer-nav').
-const pagesNav=(ko,address='',front=false,up='',cls='header-nav'+(front?'':' desktop-nav'))=>`<nav class="${cls}${hasStats?' nav-four':''}" aria-label="${ko?'페이지':'Pages'}">${[['trains/',ko?'전체 열차':'All trains'],['stations/',ko?'전체 역':'All stations'],['journeys/',ko?'전체 구간':'All journeys'],...(hasStats?[['stats/',ko?'통계':'Stats']]:[])].map(([to,label])=>`<a class="nav-btn" href="${up}${ko?'ko/':''}${to}"${address===to?' aria-current="page"':''}>${label}</a>`).join('')}</nav>`;
+// The list pages appear as header buttons. The front page shows them on every screen; other pages show them above 640 pixels (the .desktop-nav rule in styles.css) and, at 640 pixels and below, above the footer (cls 'footer-nav').
+const pagesNav=(ko,address='',front=false,up='',cls='header-nav'+(front?'':' desktop-nav'))=>`<nav class="${cls}" aria-label="${ko?'페이지':'Pages'}">${[['trains/',ko?'전체 열차':'All trains'],['stations/',ko?'전체 역':'All stations'],['journeys/',ko?'전체 구간':'All journeys']].map(([to,label])=>`<a class="nav-btn" href="${up}${ko?'ko/':''}${to}"${address===to?' aria-current="page"':''}>${label}</a>`).join('')}</nav>`;
 const stationJSON=JSON.stringify(names).replaceAll('<','\\u003c');
 // A BreadcrumbList for the search result's address line: the brand, then each crumb; the last crumb is the page itself.
 const breadcrumbs=(crumbs,ko,local)=>{if(!crumbs?.length)return '';const base=SITE+(ko?'ko/':''),items=[{name:'Korean Train Stats',item:base},...crumbs.map(c=>({name:c.name,item:c.to?base+c.to:SITE+local}))];
@@ -146,7 +146,7 @@ const frontFiles=[['windows/yesterday.json','Newest complete day','가장 최근
 let index=fs.readFileSync(path.join(root,'index.html'),'utf8');
 index=index.replace('<main id="main" tabindex="-1" aria-busy="true"><div class="skeleton"></div></main>',`<main id="main" tabindex="-1">${renderFront(meta,days,yesterday,month).html}</main>`)
  .replace('<footer id="footer"></footer>',`<footer id="footer">${archiveLine(monthKeys,'en')}${localeUtils('en').footer(meta)}</footer>`)
- .replace('<a class="nav-btn" href="journeys/">All journeys</a>','<a class="nav-btn" href="journeys/">All journeys</a>'+(hasStats?'<a class="nav-btn" href="stats/">Stats</a>':'')).replace('<nav class="header-nav"',`<div class="header-end"><nav class="header-nav${hasStats?' nav-four':''}"`).replace('</nav></header>','</nav>'+languageSwitch('',false)+'</div></header>').replace('</head>',alternate('')+'\n</head>');
+ .replace('<nav class="header-nav"', '<div class="header-end"><nav class="header-nav"').replace('</nav></header>','</nav>'+languageSwitch('',false)+'</div></header>').replace('</head>',alternate('')+'\n</head>');
 const frontEn=frontInfo(yesterday,month,'en');
 if(frontEn)index=index.replace(/(<meta name="description" content=")[^"]*/,(m,p)=>p+esc(frontEn.description)).replace(/<title>[^<]*<\/title>/,()=>`<title>${esc(frontEn.title)}</title>`)
  .replace(/(<meta property="og:title" content=")[^"]*/,(m,p)=>p+esc(frontEn.title)).replace(/(<meta property="og:description" content=")[^"]*/,(m,p)=>p+esc(frontEn.description));

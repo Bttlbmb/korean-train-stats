@@ -240,9 +240,6 @@ html[lang="ko"] .find h2{line-height:1.6}
 @media(max-width:560px){.range-switch{width:100%}.range-switch button{flex:1;padding:7px 4px;font-size:13px;min-height:44px}
  .type-row{grid-template-columns:minmax(0,1fr) 40px;gap:6px 12px}.type-name{grid-column:1 / -1;flex-direction:row;align-items:baseline;gap:8px}
  .heat{grid-template-columns:28px repeat(var(--cols),minmax(0,1fr));gap:1px}.heat-cell{height:24px}.heat-hour{font-size:11px}.heat-hour.alt{visibility:hidden}}
-/* Four page buttons (with Stats) stand in two rows on a phone. */
-@media(max-width:640px){.footer-nav.nav-four{display:grid;grid-template-columns:1fr 1fr}}
-@media(max-width:560px){.header-nav.nav-four{display:grid;grid-template-columns:1fr 1fr}}
 /* Stats page, second part: the train type picker of the grid, the grid's peak line, and the route map with its lists beside it. */
 .type-switch{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.type-switch[hidden]{display:none}
 .type-switch button{font-size:13px;padding:5px 10px;color:var(--muted)}.type-switch button[aria-pressed=true]{background:var(--line-soft);color:var(--ink);font-weight:500}
