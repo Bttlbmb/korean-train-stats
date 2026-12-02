@@ -21,28 +21,41 @@ if(form){
   let seen=0;for(const row of rows)row.classList.toggle('over',!all&&!row.hidden&&++seen>cap);
   const n=rows.filter(r=>!r.hidden).length;more.hidden=all||n<=cap;more.textContent=(body.dataset.more||(ko?'전체 {n}편 보기':'Show all {n} trains')).replace('{n}',format(n));
  }
- // A station with one train type has no type boxes, and every row stays.
- const ticked=()=>boxes.length?new Set(boxes.filter(b=>b.checked).map(b=>b.value)):{has:()=>true};
- const typed=(on,row)=>row.dataset.type.split(' ').some(type=>on.has(type)),words=()=>q?stationSearchKey(q.value):'';
+ const ticked=()=>new Set(boxes.filter(b=>b.checked).map(b=>b.value));
+ const types=row=>row.dataset.type.split(' '),words=()=>q?stationSearchKey(q.value):'';
  // A row's data-from and data-to hold one station name, or several joined by | (a station page's Going to: every station the train calls at later).
  const names=(row,key)=>row.dataset[key].split('|');
- // Station options depend on the ticked types and the other station menus, not a partially entered train number.
- // Apply number matching afterward so typing a number does not silently clear the station choices.
- const menus={from,to,calls},stationKeys=['from','to','calls'];
- const matches=(row,skip='')=>stationKeys.every(k=>k===skip||!value(menus[k])||names(row,k).includes(value(menus[k])));
- function fill(own){
-  const select=menus[own];if(!select)return;
-  const on=ticked(),found=new Set();
-  for(const row of rows)if(typed(on,row)&&matches(row,own))for(const name of names(row,own))found.add(name);
-  const current=select.value;
-  select.replaceChildren(new Option(select.options[0].textContent,''),...[...found].sort((a,b)=>ko?(stationLabels.get(a)||a).localeCompare(stationLabels.get(b)||b,'ko'):(stationLabels.get(a)||a).localeCompare(stationLabels.get(b)||b)).map(s=>new Option(stationLabels.get(s)||s,s)));
-  select.value=found.has(current)?current:'';
+ const stationMenus=Object.entries({from,to,calls}).filter(([,select])=>select);
+ const matches=(row,skip='')=>stationMenus.every(([key,select])=>key===skip||!select.value||names(row,key).includes(select.value));
+ function options(){
+  const on=ticked(),label=name=>stationLabels.get(name)||name;
+  for(const [key,select] of stationMenus){
+   // Keep the chosen station available even when the other filters leave no matches.
+   const current=select.value,found=new Set(current?[current]:[]);
+   for(const row of rows)if((!boxes.length||types(row).some(type=>on.has(type)))&&matches(row,key)){
+    for(const name of names(row,key))if(name)found.add(name);
+   }
+   select.replaceChildren(new Option(select.options[0].textContent,''),...[...found].sort((a,b)=>label(a).localeCompare(label(b),ko?'ko':undefined)).map(s=>new Option(label(s),s)));
+   select.value=current;
+  }
  }
- // A menu that loses its choice can widen the others, so the pass runs twice.
- const options=()=>{for(let pass=0;pass<2;pass++)for(const k of stationKeys)fill(k);};
  function apply(){
-  const on=ticked(),word=words(),train=number?trainNumberKey(number.value):'';let n=0;
-  for(const row of rows){const ok=typed(on,row)&&matches(row)&&(!word||row.dataset.search.includes(word))&&(!train||trainNumberKey(row.dataset.num)===train)&&(!value(depHour)||hourOf(row.dataset.dep)===+value(depHour))&&(!value(arrHour)||hourOf(row.dataset.arr)===+value(arrHour));row.hidden=!ok;if(ok)n++;}
+  const on=ticked(),word=words(),train=number?trainNumberKey(number.value):'',dep=value(depHour),arr=value(arrHour);
+  const typeCounts=new Map(boxes.map(box=>[box.value,new Set()]));
+  let n=0;
+  for(const row of rows){
+   let ok=matches(row)&&(!word||row.dataset.search.includes(word))&&(!train||trainNumberKey(row.dataset.num)===train)
+    &&(!dep||hourOf(row.dataset.dep)===+dep)&&(!arr||hourOf(row.dataset.arr)===+arr);
+   if(ok&&boxes.length){
+    const groups=types(row);
+    // Count eligible trains once per type, even when a station lists several calls by one train.
+    for(const type of groups)typeCounts.get(type)?.add(row.dataset.trainId||row);
+    ok=groups.some(type=>on.has(type));
+   }
+   row.hidden=!ok;
+   if(ok)n++;
+  }
+  for(const box of boxes)box.closest('label').querySelector('span').textContent=format(typeCounts.get(box.value).size);
   count.textContent=(count.dataset.text||(ko?'전체 {total}편 중 {n}편':'{n} of {total} trains')).replace('{n}',format(n)).replace('{total}',format(rows.length));none.hidden=n>0;limit();
   // A station page links to the journey page from the station to the one chosen, when there is one.
   if(journey){const page=journeys.get(value(to));journey.hidden=!page;if(page){journey.href=page;journey.textContent=journey.dataset.text.replace('{to}',stationLabels.get(value(to)));}}
@@ -94,7 +107,7 @@ if(form){
  form.addEventListener('submit',event=>event.preventDefault());
  form.addEventListener('input',event=>{
   if(event.target===sortSelect){[key,dir]=sortSelect.value?sortSelect.value.split(':'):['','ascending'];sort();}
-  else{if(boxes.includes(event.target)||stationKeys.some(k=>menus[k]===event.target))options();apply();}
+  else{if(boxes.includes(event.target)||stationMenus.some(([,select])=>select===event.target))options();apply();}
   sync();
  });
  heads.forEach(h=>h.querySelector('button').addEventListener('click',()=>{
@@ -109,14 +122,17 @@ if(form){
  // Restore the choices in the address; an unknown value is ignored.
  const query=new URLSearchParams(location.search),wanted=query.get('types')?.split(',').filter(t=>boxes.some(b=>b.value===t));
  if(wanted?.length||query.get('types')==='')boxes.forEach(b=>b.checked=wanted.includes(b.value));
- if(from)from.value=query.get('from')||'';if(to)to.value=query.get('to')||'';if(calls)calls.value=query.get('calls')||'';if(q)q.value=query.get('q')||'';
+ for(const [key,select] of stationMenus){
+  const station=query.get(key);
+  if(station&&rows.some(row=>names(row,key).includes(station)))select.value=station;
+ }
+ if(q)q.value=query.get('q')||'';
  if(number)number.value=query.get('number')||'';
  // An hour that is not an option leaves the select empty.
  if(depHour)depHour.value=query.get('dep')||'';if(arrHour)arrHour.value=query.get('arr')||'';
  const [k,d]=(query.get('sort')||'').split('_');
  if(heads.some(h=>h.dataset.key===k)&&(d==='asc'||d==='desc')){key=k;dir=d==='asc'?'ascending':'descending';}
  options();
- // Unsupported station values are cleared; valid type, number, and name filters still apply.
  apply();sort();sync();
  form.hidden=false;status.hidden=false;
 }

@@ -48,6 +48,8 @@ Durations of 60 minutes or more use hours and minutes. Whole-percent headline an
 
 A calculated arrival time is the scheduled arrival plus the reported delay. When two consecutive stops both have reports and the second calculated arrival precedes the first, both reports are flagged. Missing reports break the consecutive comparison. Flagged reports still count in the statistics, including changes in delay on Stats. Train pages show a data-issue note above the stop chart, and a journey page shows the note by the figures when it counts one of the flagged destination arrivals.
 
+Station selections stay in place when a train type changes, even if the combination returns no matches. Each type count reflects the other active filters and stays visible when that type is unchecked. Station pages count distinct trains in the type boxes, even when a train has multiple call rows.
+
 ### Display thresholds
 
 | Where | Rule |

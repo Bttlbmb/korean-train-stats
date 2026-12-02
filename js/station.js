@@ -57,7 +57,7 @@ const SORTS=[['',['Time','시각 빠른 순']],['num:ascending',['Train number',
 function tableRow(r,locale){
  const ko=locale==='ko',s=own(r),toward=r.ends?(ko?'이 역이 종착역':'Ends here'):esc(ko?r.destination_ko||stationName(r.destination):r.destination);
  const time=r.time==null?'—':`${esc(r.time)}${r.off?`<sup>+${r.off}</sup>`:''}${r.starts?`<small>${ko?'출발':'departs'}</small>`:''}`;
- return `<tr data-type="${esc(group(r.type))}" data-to="${esc(r.ends?r.destination:r.after.join('|'))}" data-num="${r.number}" data-route="${toward}" data-arr="${scheduledMinute(r.time,r.off)??''}" data-share="${s==null?'':s}">`
+ return `<tr data-type="${esc(group(r.type))}" data-train-id="${esc(r.id)}" data-to="${esc(r.ends?r.destination:r.after.join('|'))}" data-num="${r.number}" data-route="${toward}" data-arr="${scheduledMinute(r.time,r.off)??''}" data-share="${s==null?'':s}">`
   +`<td class="arr">${time}</td><td class="t"><a href="${href(r.id,locale)}">${trainName(r,locale)}</a></td><td class="r">${toward}</td><td class="s">${bar(s)}</td></tr>`;
 }
 // journeys maps the name of a station to the address of the journey page from this station to it (journeysFrom in js/journeys.js); the Going to filter offers it for the station it picks.
