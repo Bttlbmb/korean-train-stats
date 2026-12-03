@@ -193,8 +193,9 @@ export function resultHTML(stats,from,to,locale='en'){
  const enough=n>=SHOW_TRAINS&&stats.reported>0,share=enough?stats.within/stats.reported:null;
  const rows=stats.trains.map((r,i)=>{
   const own=r.reported>=MIN_DAYS?r.within/r.reported:null,name=esc(`${ko?localizeTrain(r).type:r.type} ${r.number}`),plus=Math.floor(r.arr/1440)-Math.floor(r.dep/1440);
-  return `<a class="rank-row${i>=ROW_CAP?' over':''}" data-num="${r.number}" href="${ko?'ko/':''}train/${encodeURIComponent(r.id)}/"><span class="rank-name">${name}</span><span class="rank-route">${clock(r.dep)} → ${clock(r.arr)}${plus>0?`<sup>+${plus}</sup>`:''}</span><span class="rank-share">${bar(own)}</span></a>`;
+  return `<a class="rank-row${i>=ROW_CAP?' over':''}" data-num="${r.number}" href="${ko?'ko/':''}train/${encodeURIComponent(r.id)}/"><span class="rank-name">${name}</span><span class="rank-route"><span class="dep">${clock(r.dep)}</span><span class="arr">${clock(r.arr)}${plus>0?`<sup>+${plus}</sup>`:''}</span></span><span class="rank-share">${bar(own)}</span></a>`;
  }).join('');
+ const head=`<div class="rank-head" aria-hidden="true"><span>${t('Train','열차')}</span><span>${t('Departs','출발')}</span><span>${t('Arrives','도착')}</span><span>${t('Within 5 min','5분 이내 도착')}</span></div>`;
  const took=stats.typical==null?'':` · <span class="nb">${t('typical scheduled time','예정 소요 시간')} ${esc(duration(stats.typical,ko))}</span>`;
  const page=n>=MIN_TRAINS&&stats.reported>0&&from[2]&&to[2]?`<a class="nav-btn" href="${ko?'ko/':''}${journeyPath(from[2],to[2])}" aria-label="${t('Journey page','구간 페이지')}"><span class="lg" aria-hidden="true">${t('Journey page','구간 페이지')}</span><span class="sm" aria-hidden="true">${t('Page','페이지')}</span>${ARROW}</a>`:'';
  const more=n>ROW_CAP?`<button type="button" class="trains-more">${t(`Show all ${num(n)} trains`,`전체 ${num(n)}편 보기`)}</button>`:'';
@@ -203,7 +204,7 @@ export function resultHTML(stats,from,to,locale='en'){
   :n<SHOW_TRAINS?`<b>${trainsText(n,locale)}</b> · ${t(`too few for a share (${SHOW_TRAINS} needed)`,`비율 표시에는 열차 ${SHOW_TRAINS}편 이상이 필요합니다`)}`
   :`${ko?`${b} 도착 기록 중 5분 이내 <b>—</b>`:`<b>—</b> within 5 min at ${b}`} · ${trainsText(n,locale)} · ${t('no arrival reported','도착 기록 없음')}`;
  return `<div class="jr-top"><p class="jr-fig">${lead}${took}</p>${page}</div>`
-  +trainNumberSearch(locale,'journeys-number')+`<p class="meta jr-count" id="journeys-trains-count" aria-live="polite"></p><div class="rank-rows">${rows}</div>${more}<p class="trains-empty" id="journeys-trains-empty" hidden>${t('No trains match this number.','이 번호와 일치하는 열차가 없습니다.')}</p>`;
+  +trainNumberSearch(locale,'journeys-number')+`<p class="meta jr-count" id="journeys-trains-count" aria-live="polite"></p><div class="rank-rows">${head}${rows}</div>${more}<p class="trains-empty" id="journeys-trains-empty" hidden>${t('No trains match this number.','이 번호와 일치하는 열차가 없습니다.')}</p>`;
 }
 const SORTS=[['num:descending',['Most trains','열차 많은 순']],['route:ascending',['Name','이름 순']],['share:descending',['Within 5 min, highest','5분 이내 도착 비율 높은 순']],['share:ascending',['Within 5 min, lowest','5분 이내 도착 비율 낮은 순']],['time:ascending',['Scheduled time, shortest','예정 소요 시간 짧은 순']]];
 // rows are the journeys of the table; all is how many journeys the search can answer (every pair of stations that some train links), which the header and the count state.

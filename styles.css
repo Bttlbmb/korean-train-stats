@@ -256,3 +256,12 @@ html[lang="ko"] .find h2{line-height:1.6}
 .route-name{min-width:0}.route-val{text-align:right;font-weight:500}.route-val.loss{color:var(--d4)}.route-val.gain{color:var(--ontime)}
 .route-n{grid-column:1 / -1;font-size:12px;margin-top:1px}.route-note{margin-top:16px}
 @media(max-width:760px){.route-grid{grid-template-columns:1fr;gap:20px}.route-map{max-width:340px;margin:0 auto}}
+/* All-journeys panel: the train list is a table like the all-trains one (train, departs, arrives, share at the end); below 700px it keeps the two-line rows. */
+.rank-head{display:none}
+@media(max-width:700px){.rank-route .dep::after{content:" → "}}
+@media(min-width:701px){
+ .jres .rank-rows{grid-template-columns:minmax(9rem,2fr) minmax(4rem,1fr) minmax(4rem,1fr) auto;font-size:13px}
+ .jres .rank-head{display:grid;grid-template-columns:subgrid;grid-column:1/-1;padding:8px 0;font-size:12px;color:var(--muted);box-shadow:inset 0 -1px 0 var(--line)}.jres .rank-head span:last-child{text-align:right}
+ .jres .rank-row{padding:9px 0;font-size:13px;align-items:center;border-top:0;border-bottom:1px solid var(--line-soft)}.jres .rank-route{display:contents}.jres .rank-route .dep,.jres .rank-route .arr{font-size:13px;color:var(--ink)}
+ .jres .rank-share{font-size:13px}.jres .rank-share .dash{color:var(--muted)}.jres .rank-route sup{font-size:11px}
+}
