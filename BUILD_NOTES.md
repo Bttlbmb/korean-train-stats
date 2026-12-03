@@ -52,6 +52,8 @@ Station selections stay in place when a train type changes, even if the combinat
 
 The journey finder keeps both known stations in the URL when their pair has no direct trains in the reporting window.
 
+Train-number searches use the single group of digits in a query and ignore surrounding text. Queries containing multiple digit groups prompt the reader to enter one train number.
+
 ### Display thresholds
 
 | Where | Rule |
@@ -137,7 +139,7 @@ The route card shows the average difference between delays at consecutive schedu
 
 ### Shared controls and colors
 
-Train-number search accepts leading zeros and full-width digits. Station matching covers English and Korean names. Filtering and sorting apply to all matching rows, including rows beyond the display cap. Expanding moves focus to the first newly visible row. Reset restores the initial state.
+Train-number search accepts leading zeros and full-width digits, including pasted text such as “KTX 003”. Station matching covers English and Korean names. Filtering and sorting apply to all matching rows, including rows beyond the display cap. Expanding moves focus to the first newly visible row. Reset restores the initial state.
 
 The language switch keeps the page and its active query. The back arrow returns to the previous same-language page when the reader arrived from this site, including its filters and scroll position. On a direct visit or without scripts it links to the front page. Built tables remain usable without JavaScript.
 

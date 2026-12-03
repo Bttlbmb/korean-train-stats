@@ -3,7 +3,7 @@
 // A row's data-type can list several types (a station is served by more than one).
 // URL keys: types/from/calls/to/sort plus number for train tables, dep/arr (a departure or arrival hour, 0-23) for a journey page, or q for the station directory. Controls may be absent on a shared consumer.
 // replaceState avoids a history entry per edit; a shared URL or Back from a train restores the current choices, including language switches.
-import {stationSearchKey,trainNumberKey} from './utils.js';
+import {stationSearchKey,trainNumberFilter} from './utils.js';
 const ko=document.documentElement.lang==='ko';
 const form=document.querySelector('#trains-filters');
 if(form){
@@ -40,11 +40,11 @@ if(form){
   }
  }
  function apply(){
-  const on=ticked(),word=words(),train=number?trainNumberKey(number.value):'',dep=value(depHour),arr=value(arrHour);
+  const on=ticked(),word=words(),train=number?trainNumberFilter(number,ko):'',dep=value(depHour),arr=value(arrHour);
   const typeCounts=new Map(boxes.map(box=>[box.value,new Set()]));
   let n=0;
   for(const row of rows){
-   let ok=matches(row)&&(!word||row.dataset.search.includes(word))&&(!train||trainNumberKey(row.dataset.num)===train)
+   let ok=matches(row)&&(!word||row.dataset.search.includes(word))&&(train===''||row.dataset.num===train)
     &&(!dep||hourOf(row.dataset.dep)===+dep)&&(!arr||hourOf(row.dataset.arr)===+arr);
    if(ok&&boxes.length){
     const groups=types(row);
@@ -56,7 +56,7 @@ if(form){
    if(ok)n++;
   }
   for(const box of boxes)box.closest('label').querySelector('span').textContent=format(typeCounts.get(box.value).size);
-  count.textContent=(count.dataset.text||(ko?'전체 {total}편 중 {n}편':'{n} of {total} trains')).replace('{n}',format(n)).replace('{total}',format(rows.length));none.hidden=n>0;limit();
+  count.textContent=(count.dataset.text||(ko?'전체 {total}편 중 {n}편':'{n} of {total} trains')).replace('{n}',format(n)).replace('{total}',format(rows.length));none.hidden=n>0||train===null;limit();
   // A station page links to the journey page from the station to the one chosen, when there is one.
   if(journey){const page=journeys.get(value(to));journey.hidden=!page;if(page){journey.href=page;journey.textContent=journey.dataset.text.replace('{to}',stationLabels.get(value(to)));}}
  }

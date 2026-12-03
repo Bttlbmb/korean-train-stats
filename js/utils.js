@@ -2,10 +2,21 @@ export const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&am
 // Comparison keys only: displayed names, stable station IDs, and URL values keep the source spelling.
 // Shared by the station directory and journey comboboxes; the suffix needs a nonempty prefix (역곡 stays intact).
 export const stationSearchKey = value => String(value ?? '').toLowerCase().replace(/sh/g,'s').replace(/[^a-z0-9가-힣]/g,'').replace(/^(.+?)(?:station|역)$/,'$1');
-// Exact number matching accepts ticket padding and full-width digits, not arbitrary text removal or partial matches.
-// Invalid nonempty input must remain nonempty, so it produces no matches instead of silently clearing the filter.
-export const trainNumberKey = value => String(value ?? '').normalize('NFKC').trim().replace(/^0+(?=\d)/,'');
-export const trainNumberSearch = (locale='en',id='trains-number') => `<div class="trains-field number-field"><label for="${id}">${locale==='ko'?'열차 번호':'Train number'}</label><input type="search" id="${id}" inputmode="numeric" autocomplete="off" placeholder="${locale==='ko'?'예: 237':'e.g. 237'}"></div>`;
+// One digit group identifies a train. An empty key can be a station name on the homepage. Multiple groups are ambiguous.
+export function trainNumberKey(value){
+ const groups=String(value??'').normalize('NFKC').match(/\d+/g);
+ if(!groups)return '';
+ return groups.length===1?groups[0].replace(/^0+(?=\d)/,''):null;
+}
+export const trainNumberPrompt = ko => ko?'열차 번호를 하나만 입력해 주세요.':'Enter one train number.';
+export const trainNumberSearch = (locale='en',id='trains-number') => `<div class="trains-field number-field"><label for="${id}">${locale==='ko'?'열차 번호':'Train number'}</label><input type="search" id="${id}" inputmode="numeric" autocomplete="off" aria-describedby="${id}-note" placeholder="${locale==='ko'?'예: 237':'e.g. 237'}"><p class="meta find-note" id="${id}-note" role="status"></p></div>`;
+export function trainNumberFilter(input,ko){
+ const text=input.value.trim(),key=trainNumberKey(text),invalid=!!text&&!key;
+ input.setAttribute('aria-invalid',String(invalid));
+ const note=input.nextElementSibling,message=invalid?trainNumberPrompt(ko):'';
+ if(note.textContent!==message)note.textContent=message;
+ return invalid?null:key;
+}
 // Paired with styles.css: mobile keeps the static label and scope=col, clips the header, and hides its button.
 // Hiding the whole thead loses column names; clipping live buttons would leave invisible keyboard stops.
 export const tableHeading = (key,label,cls='',first='') => `<th scope="col"${cls?` class="${cls}"`:''}${key?` data-key="${key}"`:''}${first?` data-first="${first}"`:''}>${key?`<span class="column-label">${label}</span><button type="button">${label}</button>`:label}</th>`;

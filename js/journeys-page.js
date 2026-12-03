@@ -1,5 +1,5 @@
 import {indexJourneys,pairStats,resultHTML,journeysAt,journeyOptions,tableRow} from './journeys.js';
-import {stationSearchKey,trainNumberKey,ROW_CAP} from './utils.js';
+import {stationSearchKey,trainNumberFilter,ROW_CAP} from './utils.js';
 // The all-journeys page (js/journeys.js) arrives built with the busiest journeys in its table. This loads journeys/pairs.json, suggests stations with direct journeys, shows the panel for a chosen pair,
 // and rebuilds the table with every journey of a chosen station (any number of trains). If the data cannot load, the page stays as the built list.
 // The address holds from/to, catalogue sort, and the selected panel's number filter (?from=Seoul&to=Busan&number=1).
@@ -183,12 +183,12 @@ function start(data){
  function filterTrains(){
   const input=result.querySelector('#journeys-number');if(!input)return;
   input.value=number;input.classList.toggle('on',!!number.trim());
-  const train=trainNumberKey(number),matches=[];
-  for(const row of result.querySelectorAll('.rank-row')){row.hidden=!!train&&trainNumberKey(row.dataset.num)!==train;if(!row.hidden)matches.push(row);row.classList.remove('over');}
+  const train=trainNumberFilter(input,ko),matches=[];
+  for(const row of result.querySelectorAll('.rank-row')){row.hidden=train!==''&&row.dataset.num!==train;if(!row.hidden)matches.push(row);row.classList.remove('over');}
   matches.forEach((row,i)=>row.classList.toggle('over',!trainsAll&&i>=ROW_CAP));
   const total=result.querySelectorAll('.rank-row').length;
   result.querySelector('#journeys-trains-count').textContent=(ko?'전체 {total}편 중 {n}편':`{n} of {total} ${total===1?'train':'trains'}`).replace('{n}',format(matches.length)).replace('{total}',format(total));
-  result.querySelector('#journeys-trains-empty').hidden=matches.length>0;
+  result.querySelector('#journeys-trains-empty').hidden=matches.length>0||train===null;
   const button=result.querySelector('.trains-more');
   if(button){button.hidden=trainsAll||matches.length<=ROW_CAP;button.textContent=ko?`전체 ${format(matches.length)}편 보기`:`Show all ${format(matches.length)} trains`;}
  }

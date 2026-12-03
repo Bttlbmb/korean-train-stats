@@ -19,7 +19,7 @@ const {renderDay,pageInfo:dayInfo}=await import(pathToFileURL(path.join(root,'js
 const {trainRow,renderTrains,pageInfo:trainsInfo}=await import(pathToFileURL(path.join(root,'js/trains.js')));
 const {stationRows,renderStation,pageInfo:stationInfo}=await import(pathToFileURL(path.join(root,'js/station.js')));
 const {stationList,renderStations,pageInfo:stationsInfo}=await import(pathToFileURL(path.join(root,'js/stations.js')));
-const {ROW_CAP,pct0,stationSearchKey,conflictingArrivals}=await import(pathToFileURL(path.join(root,'js/utils.js')));
+const {ROW_CAP,pct0,stationSearchKey,trainNumberKey,conflictingArrivals}=await import(pathToFileURL(path.join(root,'js/utils.js')));
 const {journeyData,compactJourneyData,indexJourneys,pageable,journeysAt,journeyOptions,pairStats,resultHTML,renderJourneys,renderJourney,journeyPageInfo,journeyPath,journeysCard,journeysFrom,journeysOfStation,SHOWN_AT_STATION,hourBuckets,HOUR_MIN_ARRIVALS,pageInfo:journeysInfo,MIN_TRAINS}=await import(pathToFileURL(path.join(root,'js/journeys.js')));
 const {stationAddresses,addressed}=await import(pathToFileURL(path.join(root,'scripts/addresses.mjs')));
 const {localeUtils}=await import(pathToFileURL(path.join(root,'js/locale.js')));
@@ -30,6 +30,11 @@ const jsonFiles=folder=>fs.existsSync(data+folder)?fs.readdirSync(data+folder).f
 const trainFiles=jsonFiles('trains'),trains=trainFiles.map(file=>read('trains/'+file));
 const archiveFiles=jsonFiles('days'),dayDocuments=new Map(archiveFiles.map(file=>[file.slice(0,-5),read('days/'+file)]));
 const problems=[];let pages=0,empty=0;
+for(const text of ['3','KTX 3','train 003','열차 ００３번'])assert.equal(trainNumberKey(text),'3');
+assert.equal(trainNumberKey('KTX 2002'),'2002');
+assert.equal(trainNumberKey('3 or 2002'),null);
+assert.equal(trainNumberKey('  '),'');
+assert.equal(trainNumberKey('Chuncheon'),'');
 assert.equal(new Set(slugs.values()).size,slugs.size,'station addresses must be unique');
 // A published numeric ID used a readable English address. A later translation must not change it,
 // and a newly assigned source ID must not take that address.

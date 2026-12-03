@@ -1,4 +1,4 @@
-import {esc,num,pct,date,getJSON,stationSearchKey,trainNumberKey} from './utils.js';
+import {esc,num,pct,date,getJSON,stationSearchKey,trainNumberKey,trainNumberPrompt} from './utils.js';
 import {bindTrainDots} from './dots.js';
 import {renderFront} from './front.js';
 import {localeUtils,configureKoreanStations} from './locale.js';
@@ -85,18 +85,21 @@ document.addEventListener('submit',async e=>{
  e.preventDefault();
  const input=e.target.querySelector('#find-q'),note=document.querySelector('#find-note'),text=input.value.normalize('NFKC').trim();
  if(!text){input.focus();return;}
- const digits=text.match(/\d+/)?.[0],number=digits?trainNumberKey(digits):'',word=stationSearchKey(text),data=await loadFind();
+ const miss=message=>{note.textContent=message;input.focus();};
+ const number=trainNumberKey(text);
+ if(number===null){miss(trainNumberPrompt(ko));return;}
+ const data=await loadFind();
  // The reader may have changed the query while the lookup index was loading.
  if(!input.isConnected||input.value.normalize('NFKC').trim()!==text)return;
- const miss=message=>{note.textContent=message;input.focus();};
  if(number){
   // Without find.json the all-trains page still answers a number.
   const ids=data?data.trains[number]||[]:null;
   if(ids?.length===1)location.href=`${home}train/${ids[0]}/`;
   else if(!ids||ids.length>1)location.href=`${home}trains/?number=${number}`;
-  else miss(ko?`최근 30일 동안 ${number}번 열차의 운행 기록이 없습니다.`:`No train ${number} ran in the past 30 days.`);
+  else miss(ko?`${number}번 열차의 최근 기록이 없습니다.`:`No recent records for train ${number}.`);
   return;
  }
+ const word=stationSearchKey(text);
  if(!word){miss(ko?'열차 번호나 역 이름을 입력해 주세요.':'Enter a train number or a station name.');return;}
  const all=`${home}stations/?q=${encodeURIComponent(text)}`;
  if(!data){location.href=all;return;}
