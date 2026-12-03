@@ -265,3 +265,9 @@ html[lang="ko"] .find h2{line-height:1.6}
  .jres .rank-row{padding:9px 0;font-size:13px;align-items:center;border-top:0;border-bottom:1px solid var(--line-soft)}.jres .rank-route{display:contents}.jres .rank-route .dep,.jres .rank-route .arr{font-size:13px;color:var(--ink)}
  .jres .rank-share{font-size:13px}.jres .rank-share .dash{color:var(--muted)}.jres .rank-route sup{font-size:11px}
 }
+/* The two top-journey cards on the All journeys page sit side by side from 701px, too narrow for the count beside the name until about 900px: the count goes under the name, as on phones. */
+@media(min-width:701px) and (max-width:900px){
+ .rank-stack{grid-template-columns:minmax(0,1fr) auto}
+ .rank-stack .rank-row{grid-template-columns:subgrid;row-gap:2px}.rank-stack .rank-route{grid-column:1;grid-row:2}.rank-stack .rank-share{grid-column:2;grid-row:1/3;align-self:center}
+}
+
