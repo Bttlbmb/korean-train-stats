@@ -50,6 +50,8 @@ A calculated arrival time is the scheduled arrival plus the reported delay. When
 
 Station selections stay in place when a train type changes, even if the combination returns no matches. Each type count reflects the other active filters and stays visible when that type is unchecked. Station pages count distinct trains in the type boxes, even when a train has multiple call rows.
 
+The journey finder keeps both known stations in the URL when their pair has no direct trains in the reporting window.
+
 ### Display thresholds
 
 | Where | Rule |
@@ -107,7 +109,7 @@ The page closes with its six busiest journeys, three on phones, including a jour
 
 ### All journeys and journey pages
 
-`journeys/` offers a catalogue of busy journeys and a finder for any supported direct pair. Its heading counts every searchable pair, and the default table has its own catalogue count. With one station selected, the finder lists every available journey in that direction. With two selected, it shows the timetable and the destination share for that pair. The finder works even when the catalogue has no entries.
+`journeys/` offers a catalogue of busy journeys and a direct journey finder. Its heading counts every searchable pair, and the default table has its own catalogue count. With one station selected, the finder lists every available journey in that direction. With two selected, it shows the timetable and the destination share for that pair. Suggestions list stations on direct journeys. Enter accepts an exact, unambiguous station name and shows a message in place of the train list if there is no direct journey. The finder works even when the catalogue has no entries.
 
 The latest observed timetable determines which pairs each train serves and its displayed departure, arrival, and duration. A past trip contributes when its own timetable has exactly one valid forward segment for the pair. Circular services can therefore contribute for unambiguous segments. The typical scheduled duration is the middle of the per-train times. An even count uses the upper middle.
 
@@ -171,5 +173,5 @@ The [Korean glossary](docs/korean.md) owns the translations, source references, 
 
 - Keep a selected date on train pages, expose the exact selected-stop delay, and carry that date across train links.
 - Bring a restored journey answer into view with appropriate focus and remove catalogue-only controls from the selected-pair view.
-- Distinguish an unsupported journey pair from an unknown station and preserve both query states.
+- Preserve unknown station names from shared journey URLs and explain how to correct them.
 - Revisit the arrival-time and English scheduled-duration wording. Consider showing individual train sample sizes alongside their shares.
