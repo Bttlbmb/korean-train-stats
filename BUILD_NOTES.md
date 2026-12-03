@@ -50,6 +50,8 @@ A calculated arrival time is the scheduled arrival plus the reported delay. When
 
 Station selections stay in place when a train type changes, even if the combination returns no matches. Each type count reflects the other active filters and stays visible when that type is unchecked. Station pages count distinct trains in the type boxes, even when a train has multiple call rows.
 
+An onward destination switches the station table to scheduled departure times. Station punctuality measures reported arrivals at that station.
+
 The journey finder keeps both known stations in the URL when their pair has no direct trains in the reporting window.
 
 Train-number searches use the single group of digits in a query and ignore surrounding text. Queries containing multiple digit groups prompt the reader to enter one train number.
@@ -105,7 +107,7 @@ The table has the train, route, departure, arrival, and punctuality. Starts at a
 
 `station/<id>/` summarizes distinct trains and reported arrivals. A loop and a train that starts and finishes at the same station can contribute more than one call row. The station figures pool reports that match its current calls by station and visit. Reports at removed calls remain in the historical train and network figures. The heading breaks down the shares by service group when at least two groups other than Other have reported arrivals.
 
-The station table shows the time, train, final destination, and share for that call. An origin shows its departure with “departs” and a dash for the share. The Going to filter matches any later station on the current timetable. A train ending here has its own option. When an eligible journey page exists for an unambiguous station label, the filter offers a link to it.
+The station table shows the Scheduled time, train, final destination, and share for that call. It labels each time “Arrives” or “Departs” and sorts by the displayed time by default. A train starting here shows its departure and a dash for the share. The Going to filter matches any later station on the current timetable and shows the boarding time at this station. The Ends here option shows arrival times. When an eligible journey page exists for an unambiguous station label, the filter offers a link to it.
 
 The page closes with its six busiest journeys, three on phones, including a journey with too few trains to qualify for a page. Links below them open all incoming and outgoing journeys in the finder. A station with coordinates has a decorative map pin.
 

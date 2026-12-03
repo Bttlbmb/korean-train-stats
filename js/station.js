@@ -26,7 +26,8 @@ export function stationRows(trains){
    const starts=s.arrival==null;
    // after: the other stations the train calls at later, which the Going to filter matches.
    (by.get(s.station_id)||by.set(s.station_id,[]).get(s.station_id)).push({id:train.id,number:train.number,type:train.type,origin:train.origin,destination:train.destination,destination_ko:stops.at(-1).station_ko,
-    time:starts?s.departure:s.arrival,off:(starts?s.departure_day_offset:s.arrival_day_offset)||0,starts,ends:i===stops.length-1,after:[...new Set(stops.slice(i+1).filter(x=>x.station_id!==s.station_id).map(x=>x.station))],reported,within});
+    time:starts?s.departure:s.arrival,off:(starts?s.departure_day_offset:s.arrival_day_offset)||0,departure:s.departure,depOff:s.departure_day_offset||0,
+    starts,ends:i===stops.length-1,after:[...new Set(stops.slice(i+1).filter(x=>x.station_id!==s.station_id).map(x=>x.station))],reported,within});
   });
  }
  for(const rows of by.values())rows.sort((a,b)=>(scheduledMinute(a.time,a.off)??Infinity)-(scheduledMinute(b.time,b.off)??Infinity)||a.id.localeCompare(b.id));
@@ -53,11 +54,16 @@ export function pageInfo(station,rows,month,locale='en'){
 }
 const href=(id,locale)=>`${locale==='ko'?'ko/':''}train/${encodeURIComponent(id)}/`,trainName=(r,locale)=>`${esc(locale==='ko'?localizeTrain(r).type:r.type)} ${esc(r.number)}`;
 const place=(name,locale)=>esc(locale==='ko'?stationName(name):name);
-const SORTS=[['',['Time','시각 빠른 순']],['num:ascending',['Train number','열차 번호 순']],['share:descending',['Within 5 min, highest','5분 이내 도착 비율 높은 순']],['share:ascending',['Within 5 min, lowest','5분 이내 도착 비율 낮은 순']],['route:ascending',['Final destination','종착역 순']]];
+const SORTS=[['',['Scheduled time','예정 시각 빠른 순']],['num:ascending',['Train number','열차 번호 순']],['share:descending',['Within 5 min, highest','5분 이내 도착 비율 높은 순']],['share:ascending',['Within 5 min, lowest','5분 이내 도착 비율 낮은 순']],['route:ascending',['Final destination','종착역 순']]];
+function stationTime(time,offset,label){
+ return `<small>${label}</small> ${time==null?'—':`<time datetime="${esc(time)}">${esc(time)}</time>${offset?`<sup>+${offset}</sup>`:''}`}`;
+}
 function tableRow(r,locale){
  const ko=locale==='ko',s=own(r),toward=r.ends?(ko?'이 역이 종착역':'Ends here'):esc(ko?r.destination_ko||stationName(r.destination):r.destination);
- const time=r.time==null?'—':`${esc(r.time)}${r.off?`<sup>+${r.off}</sup>`:''}${r.starts?`<small>${ko?'출발':'departs'}</small>`:''}`;
- return `<tr data-type="${esc(group(r.type))}" data-train-id="${esc(r.id)}" data-to="${esc(r.ends?r.destination:r.after.join('|'))}" data-num="${r.number}" data-route="${toward}" data-arr="${scheduledMinute(r.time,r.off)??''}" data-share="${s==null?'':s}">`
+ const arrives=ko?'도착':'Arrives',departs=ko?'출발':'Departs';
+ const defaultTime=stationTime(r.time,r.off,r.starts?departs:arrives);
+ const time=r.starts||r.ends?defaultTime:`<span class="station-arrival">${defaultTime}</span><span class="station-departure">${stationTime(r.departure,r.depOff,departs)}</span>`;
+ return `<tr data-type="${esc(group(r.type))}" data-train-id="${esc(r.id)}" data-to="${esc(r.ends?r.destination:r.after.join('|'))}" data-num="${r.number}" data-route="${toward}" data-arr="${scheduledMinute(r.time,r.off)??''}" data-dep="${scheduledMinute(r.departure,r.depOff)??''}" data-share="${s==null?'':s}">`
   +`<td class="arr">${time}</td><td class="t"><a href="${href(r.id,locale)}">${trainName(r,locale)}</a></td><td class="r">${toward}</td><td class="s">${bar(s)}</td></tr>`;
 }
 // journeys maps the name of a station to the address of the journey page from this station to it (journeysFrom in js/journeys.js); the Going to filter offers it for the station it picks.
@@ -84,7 +90,7 @@ export function renderStation(station,rows,month,locale='en',journeys=new Map())
   +`<div class="trains-status" id="trains-status" hidden><p class="meta" id="trains-count" aria-live="polite"${calls?` data-text="${t('{n} of {total} stops','전체 정차 {total}회 중 {n}회')}"`:''}>${calls?t(`${total} of ${total} stops`,`전체 정차 ${total}회 중 ${total}회`):t(`${total} of ${total} trains`,`전체 ${total}편 중 ${total}편`)}</p><button type="button" id="trains-reset" hidden>${t('Reset','초기화')}</button>${journeys.size?`<a id="trains-journey" href="" data-text="${ko?`${name}역 → {to} 구간 페이지`:`${name} → {to} journey page`}" hidden></a>`:''}</div>`;
  const legend=`<div class="trains-key">${shareLegend('',null)}<span class="meta">${t(`A dash means fewer than ${MIN_DAYS} recorded days, or a train that starts here`,`도착 기록이 ${MIN_DAYS}일 미만이거나 이 역에서 출발하는 열차는 ‘—’로 표시합니다.`)}</span></div>`;
  const th=(name,text,cls='')=>tableHeading(few?'':name,text,cls);
- const table=`<table class="trains-table station-table" role="table"><thead><tr>${th('arr',t('Time','시각'))}${th('num',t('Train','열차'))}${th('route',t('Final destination','종착역'))}${th('share',t('Within 5 min','5분 이내 도착 비율'),'s')}</tr></thead><tbody id="trains-rows"${rows.length>ROW_CAP?` data-cap="${ROW_CAP}"`:''}${calls?` data-more="${t('Show all {n} stops','전체 정차 {n}회 보기')}"`:''}>${rows.map(r=>tableRow(r,locale)).join('')}</tbody></table>`
+ const table=`<table class="trains-table station-table" role="table"><thead><tr>${th('arr',t('Scheduled time','예정 시각'))}${th('num',t('Train','열차'))}${th('route',t('Final destination','종착역'))}${th('share',t('Within 5 min','5분 이내 도착 비율'),'s')}</tr></thead><tbody id="trains-rows" data-station="${esc(station.name)}"${rows.length>ROW_CAP?` data-cap="${ROW_CAP}"`:''}${calls?` data-more="${t('Show all {n} stops','전체 정차 {n}회 보기')}"`:''}>${rows.map(r=>tableRow(r,locale)).join('')}</tbody></table>`
   +`<p class="trains-empty" id="trains-empty" hidden>${t('No trains match these filters.','선택한 조건에 맞는 열차가 없습니다. 조건을 바꾸거나 초기화해 주세요.')}</p>`;
  return head+card(ko?`${name}역의 열차 찾기`:`Find a train at ${name}`,'',controls+legend+table,'find');
 }

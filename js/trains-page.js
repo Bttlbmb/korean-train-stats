@@ -62,12 +62,16 @@ if(form){
  }
  // A missing share or time sorts last in either direction.
  function sort(){
+  // An onward destination uses boarding times. The station's own name is the Ends here option.
+  const departures=!!body.dataset.station&&!!value(to)&&value(to)!==body.dataset.station;
+  const sortKey=departures&&(!key||key==='arr')?'dep':key;
+  body.toggleAttribute('data-departures',departures);
   const sign=dir==='ascending'?1:-1;
   rows.sort((x,y)=>{
-   if(!key)return x._i-y._i;
-   const a=x.dataset[key],b=y.dataset[key];
+   if(!sortKey)return x._i-y._i;
+   const a=x.dataset[sortKey],b=y.dataset[sortKey];
    if(a===''||b==='')return Number(a==='')-Number(b==='')||x._i-y._i;
-   if(key==='route')return sign*(ko?a.localeCompare(b,'ko'):a.localeCompare(b))||x._i-y._i;
+   if(sortKey==='route')return sign*(ko?a.localeCompare(b,'ko'):a.localeCompare(b))||x._i-y._i;
    return sign*(a-b)||x._i-y._i;
   });
   body.append(...rows);limit();
@@ -107,7 +111,11 @@ if(form){
  form.addEventListener('submit',event=>event.preventDefault());
  form.addEventListener('input',event=>{
   if(event.target===sortSelect){[key,dir]=sortSelect.value?sortSelect.value.split(':'):['','ascending'];sort();}
-  else{if(boxes.includes(event.target)||stationMenus.some(([,select])=>select===event.target))options();apply();}
+  else{
+   if(boxes.includes(event.target)||stationMenus.some(([,select])=>select===event.target))options();
+   apply();
+   if(body.dataset.station&&event.target===to)sort();
+  }
   sync();
  });
  heads.forEach(h=>h.querySelector('button').addEventListener('click',()=>{

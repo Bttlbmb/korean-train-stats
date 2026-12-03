@@ -388,6 +388,24 @@ for(const [iso,day] of dayDocuments){
 }
 let stationPages=0;
 {
+ const month={from:'2026-10-01',to:'2026-10-01',days:1,runs:1};
+ const stops=[
+  {ordinal:0,station_id:'start',station:'Start',arrival:null,departure:'23:30'},
+  {ordinal:1,station_id:'middle',station:'Middle',arrival:'23:59',departure:'00:02',departure_day_offset:1},
+  {ordinal:2,station_id:'end',station:'End',arrival:'00:30',arrival_day_offset:1,departure:null},
+ ];
+ const train={id:'KTX-1',number:1,type:'KTX',origin:'Start',destination:'End',windows:{month},timetables:[{id:1,stops}],runs:[{status:'ok',date:month.from,timetable:1,delays:[null,1,2]}]};
+ const calls=stationRows([train]),middle={id:'middle',name:'Middle'},end={id:'end',name:'End'};
+ const en=renderStation(middle,calls.get(middle.id),month),ko=renderStation(middle,calls.get(middle.id),month,'ko');
+ assert.match(en,/data-arr="1439" data-dep="1442"/);
+ assert.match(en,/<small>Arrives<\/small> <time datetime="23:59">23:59<\/time>/);
+ assert.match(en,/<small>Departs<\/small> <time datetime="00:02">00:02<\/time><sup>\+1<\/sup>/);
+ assert.match(ko,/<small>도착<\/small>.*<small>출발<\/small>/);
+ const terminal=renderStation(end,calls.get(end.id),month);
+ assert.match(terminal,/data-arr="1470" data-dep=""/);
+ assert.match(terminal,/<td class="arr"><small>Arrives<\/small> <time datetime="00:30">00:30<\/time><sup>\+1<\/sup><\/td>/);
+}
+{
  const month=read('windows/month.json'),calls=stationRows(trains),expected=new Map(),byTrain=new Map(trains.map(t=>[t.id,t]));
  // The station tables describe current calls. Count only each dated counterpart of a current arrival, including return visits.
  for(const run of rawRolling(rolling)){

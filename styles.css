@@ -126,10 +126,12 @@ header{flex-wrap:wrap}.header-end{margin-left:auto;display:flex;align-items:cent
 @media(max-width:560px){html[lang="ko"] .rail-row{grid-template-columns:38px minmax(0,1fr) minmax(88px,1.2fr) 42px}html[lang="ko"] .nav-btn{font-size:13px}html[lang="ko"] .trains-key{flex-wrap:wrap}}
 @media(max-width:360px){html[lang="ko"] .rail-row{grid-template-columns:36px minmax(0,1fr) minmax(70px,1.2fr) 40px;gap:0 4px}}
 @media(max-width:560px){html[lang="ko"] .day-table th{white-space:nowrap}}
-/* Station page: the pin, the lists' share bars, and a table that leads with the arrival time. */
+/* Station page: the pin, the lists' share bars, and a table that leads with the scheduled time. */
 .train-map{margin:0;display:grid;justify-items:center;flex:none}.map-credit{font-size:12px;line-height:1.35;white-space:nowrap}.map-source{margin:0;text-align:right}.train-glyph{overflow:visible}.glyph-ring{fill:none;stroke:var(--ink);stroke-width:1.4;opacity:.35}
 .rank-share .v{display:inline-block;min-width:40px;text-align:right}
-.station-table td.arr small{margin-left:6px;font:11px var(--sans);color:var(--muted)}
+.station-table td.arr small{font:11px var(--sans);color:var(--muted)}
+.station-table .station-departure,.station-table [data-departures] .station-arrival{display:none}
+.station-table [data-departures] .station-departure{display:inline}
 .station-table td.arr{padding-right:20px}
 @media(max-width:700px){
  .station-table tbody tr:not([hidden]){grid-template-columns:max-content minmax(0,1fr) auto;gap:1px 12px}
