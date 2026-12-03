@@ -9,6 +9,7 @@ export function trainNumberKey(value){
  return groups.length===1?groups[0].replace(/^0+(?=\d)/,''):null;
 }
 export const trainNumberPrompt = ko => ko?'열차 번호를 하나만 입력해 주세요.':'Enter one train number.';
+export const journeyTrainHref = (page,train) => train?`${page}?number=${encodeURIComponent(train)}#find`:page;
 export const trainNumberSearch = (locale='en',id='trains-number') => `<div class="trains-field number-field"><label for="${id}">${locale==='ko'?'열차 번호':'Train number'}</label><input type="search" id="${id}" inputmode="numeric" autocomplete="off" aria-describedby="${id}-note" placeholder="${locale==='ko'?'예: 237':'e.g. 237'}"><p class="meta find-note" id="${id}-note" role="status"></p></div>`;
 export function trainNumberFilter(input,ko){
  const text=input.value.trim(),key=trainNumberKey(text),invalid=!!text&&!key;

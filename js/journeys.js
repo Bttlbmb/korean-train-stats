@@ -197,14 +197,15 @@ export function resultHTML(stats,from,to,locale='en'){
  }).join('');
  const head=`<div class="rank-head" aria-hidden="true"><span>${t('Train','열차')}</span><span>${t('Departs','출발')}</span><span>${t('Arrives','도착')}</span><span>${t('Within 5 min','5분 이내 도착')}</span></div>`;
  const took=stats.typical==null?'':` · <span class="nb">${t('typical scheduled time','예정 소요 시간')} ${esc(duration(stats.typical,ko))}</span>`;
- const page=n>=MIN_TRAINS&&stats.reported>0&&from[2]&&to[2]?`<a class="nav-btn" href="${ko?'ko/':''}${journeyPath(from[2],to[2])}" aria-label="${t('Journey page','구간 페이지')}"><span class="lg" aria-hidden="true">${t('Journey page','구간 페이지')}</span><span class="sm" aria-hidden="true">${t('Page','페이지')}</span>${ARROW}</a>`:'';
+ const pagePath=n>=MIN_TRAINS&&stats.reported>0&&from[2]&&to[2]?`${ko?'ko/':''}${journeyPath(from[2],to[2])}`:'';
+ const page=pagePath?`<a class="nav-btn" href="${pagePath}" data-journey="${pagePath}" aria-label="${t('Journey page','구간 페이지')}"><span class="lg" aria-hidden="true">${t('Journey page','구간 페이지')}</span><span class="sm" aria-hidden="true">${t('Page','페이지')}</span>${ARROW}</a>`:'';
  const more=n>ROW_CAP?`<button type="button" class="trains-more">${t(`Show all ${num(n)} trains`,`전체 ${num(n)}편 보기`)}</button>`:'';
  // Without a share the figure says why, in place: too few trains, or no reported arrival.
  const lead=share!=null?`${ko?`${b} 도착 기록 중 5분 이내 <b>${pct0(share)}</b>`:`<b>${pct0(share)}</b> within 5 min at ${b}`} · ${trainsText(n,locale)}`
   :n<SHOW_TRAINS?`<b>${trainsText(n,locale)}</b> · ${t(`too few for a share (${SHOW_TRAINS} needed)`,`비율 표시에는 열차 ${SHOW_TRAINS}편 이상이 필요합니다`)}`
   :`${ko?`${b} 도착 기록 중 5분 이내 <b>—</b>`:`<b>—</b> within 5 min at ${b}`} · ${trainsText(n,locale)} · ${t('no arrival reported','도착 기록 없음')}`;
- return `<div class="jr-top"><p class="jr-fig">${lead}${took}</p>${page}</div>`
-  +trainNumberSearch(locale,'journeys-number')+`<p class="meta jr-count" id="journeys-trains-count" aria-live="polite"></p><div class="rank-rows">${head}${rows}</div>${more}<p class="trains-empty" id="journeys-trains-empty" hidden>${t('No trains match this number.','이 번호와 일치하는 열차가 없습니다.')}</p>`;
+ return `<div class="jr-top"><div><h3 class="jr-heading" tabindex="-1">${a} → ${b}</h3><p class="jr-fig">${lead}${took}</p></div>${page}</div>`
+  +trainNumberSearch(locale,'journeys-number')+`<div class="trains-status"><p class="meta" id="journeys-trains-count" aria-live="polite"></p><button type="button" id="journeys-clear-number" hidden>${t('Clear train number','열차 번호 지우기')}</button></div><div class="rank-rows">${head}${rows}</div>${more}<p class="trains-empty" id="journeys-trains-empty" hidden>${t('No trains match this number.','이 번호와 일치하는 열차가 없습니다.')}</p>`;
 }
 const SORTS=[['num:descending',['Most trains','열차 많은 순']],['route:ascending',['Name','이름 순']],['share:descending',['Within 5 min, highest','5분 이내 도착 비율 높은 순']],['share:ascending',['Within 5 min, lowest','5분 이내 도착 비율 낮은 순']],['time:ascending',['Scheduled time, shortest','예정 소요 시간 짧은 순']]];
 // rows are the journeys of the table; all is how many journeys the search can answer (every pair of stations that some train links), which the header and the count state.
@@ -299,7 +300,7 @@ export function renderJourney({row:r,stats},month,locale='en',hasStation=()=>fal
   hourField=(id,en,kr,list)=>`<div class="trains-field hour-field"><label for="${id}">${t(en,kr)}</label><select id="${id}"><option value="">${t('Any hour','전체 시간대')}</option>${hourOptions(list)}</select></div>`,
   arrivalHours=[...new Set(stats.trains.map(x=>Math.floor(x.arr%1440/60)))].sort((x,y)=>x-y);
  const controls=`<form class="trains-filters station-filters" id="trains-filters" hidden>${trainNumberSearch(locale)}${hourField('trains-dep','Departure hour','출발 시간대',hours.filter(o=>o.trains).map(o=>o.hour))}${hourField('trains-arr','Arrival hour','도착 시간대',arrivalHours)}<div class="trains-field sort-field"><label for="trains-sort">${t('Sort by','정렬 기준')}</label><select id="trains-sort">${JOURNEY_SORTS.map(([v,[e,kr]])=>`<option value="${v}">${t(e,kr)}</option>`).join('')}</select></div></form>`
-  +`<div class="trains-status" id="trains-status" hidden><p class="meta" id="trains-count" aria-live="polite">${t(`${total} of ${total} trains`,`전체 ${total}편 중 ${total}편`)}</p><button type="button" id="trains-reset" hidden>${t('Reset','초기화')}</button></div>`;
+  +`<div class="trains-status" id="trains-status" hidden><p class="meta" id="trains-count" aria-live="polite">${t(`${total} of ${total} trains`,`전체 ${total}편 중 ${total}편`)}</p><button type="button" id="trains-clear-number" hidden>${t('Clear train number','열차 번호 지우기')}</button><button type="button" id="trains-reset" hidden>${t('Reset','초기화')}</button></div>`;
  const legend=`<div class="trains-key">${legendOf('',null)}</div>`;
  const table=`<table class="trains-table journey-table" role="table"><thead><tr>${th('num',t('Train','열차'))}${th('',t(`Departs ${a}`,`${a} 출발`))}${th('arr',t(`Arrives ${b}`,`${b} 도착`))}${th('share',t('Within 5 min','5분 이내 도착 비율'),'s')}</tr></thead><tbody id="trains-rows" data-cap="${ROW_CAP}">${stats.trains.map(x=>journeyTrainRow(x,locale)).join('')}</tbody></table>`
   +`<p class="trains-empty" id="trains-empty" hidden>${t('No trains match these filters.','선택한 조건에 맞는 열차가 없습니다. 조건을 바꾸거나 초기화해 주세요.')}</p>`;

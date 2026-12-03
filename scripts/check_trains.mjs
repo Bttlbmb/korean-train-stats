@@ -19,7 +19,7 @@ const {renderDay,pageInfo:dayInfo}=await import(pathToFileURL(path.join(root,'js
 const {trainRow,renderTrains,pageInfo:trainsInfo}=await import(pathToFileURL(path.join(root,'js/trains.js')));
 const {stationRows,renderStation,pageInfo:stationInfo}=await import(pathToFileURL(path.join(root,'js/station.js')));
 const {stationList,renderStations,pageInfo:stationsInfo}=await import(pathToFileURL(path.join(root,'js/stations.js')));
-const {ROW_CAP,pct0,stationSearchKey,trainNumberKey,conflictingArrivals}=await import(pathToFileURL(path.join(root,'js/utils.js')));
+const {ROW_CAP,pct0,stationSearchKey,trainNumberKey,journeyTrainHref,conflictingArrivals}=await import(pathToFileURL(path.join(root,'js/utils.js')));
 const {journeyData,compactJourneyData,indexJourneys,pageable,journeysAt,journeyOptions,pairStats,resultHTML,renderJourneys,renderJourney,journeyPageInfo,journeyPath,journeysCard,journeysFrom,journeysOfStation,SHOWN_AT_STATION,hourBuckets,HOUR_MIN_ARRIVALS,pageInfo:journeysInfo,MIN_TRAINS}=await import(pathToFileURL(path.join(root,'js/journeys.js')));
 const {stationAddresses,addressed}=await import(pathToFileURL(path.join(root,'scripts/addresses.mjs')));
 const {localeUtils}=await import(pathToFileURL(path.join(root,'js/locale.js')));
@@ -35,6 +35,8 @@ assert.equal(trainNumberKey('KTX 2002'),'2002');
 assert.equal(trainNumberKey('3 or 2002'),null);
 assert.equal(trainNumberKey('  '),'');
 assert.equal(trainNumberKey('Chuncheon'),'');
+assert.equal(journeyTrainHref('journey/a-to-b/','1'),'journey/a-to-b/?number=1#find');
+assert.equal(journeyTrainHref('ko/journey/a-to-b/',null),'ko/journey/a-to-b/');
 assert.equal(new Set(slugs.values()).size,slugs.size,'station addresses must be unique');
 // A published numeric ID used a readable English address. A later translation must not change it,
 // and a newly assigned source ID must not take that address.
@@ -308,6 +310,10 @@ if(stationSearchKey('Seoul')===stationSearchKey('Busan'))problems.push('station 
   assert(html.includes('class="hour-col history"')&&html.includes('class="hour-label">10*</span>'));
   assert(!html.includes('data-hour="10"')&&html.includes('data-hour="11"'));
   assert(!html.match(/<select id="trains-dep">(.*?)<\/select>/)[1].includes('value="10"'));
+  const panel=resultHTML(stats,index.stations[0],index.stations[1],locale);
+  const clear=locale==='ko'?'열차 번호 지우기':'Clear train number';
+  assert(html.includes(`id="trains-clear-number" hidden>${clear}`));
+  assert(panel.includes(`id="journeys-clear-number" hidden>${clear}`));
  }
 }
 for(const [i,file] of trainFiles.entries()){

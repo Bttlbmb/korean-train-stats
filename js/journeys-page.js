@@ -1,9 +1,9 @@
 import {indexJourneys,pairStats,resultHTML,journeysAt,journeyOptions,tableRow} from './journeys.js';
-import {stationSearchKey,trainNumberFilter,ROW_CAP} from './utils.js';
+import {stationSearchKey,trainNumberFilter,journeyTrainHref,ROW_CAP} from './utils.js';
 // The all-journeys page (js/journeys.js) arrives built with the busiest journeys in its table. This loads journeys/pairs.json, suggests stations with direct journeys, shows the panel for a chosen pair,
 // and rebuilds the table with every journey of a chosen station (any number of trains). If the data cannot load, the page stays as the built list.
 // The address holds from/to, catalogue sort, and the selected panel's number filter (?from=Seoul&to=Busan&number=1).
-// replaceState avoids one history entry per keystroke; returning from a train page restores this entry's filters.
+// Edits update the current entry. Opening a route from the catalogue adds an entry so Back can restore the list.
 const ko=document.documentElement.lang==='ko',locale=ko?'ko':'en';
 const form=document.querySelector('#journeys-filters');
 if(form){
@@ -44,7 +44,7 @@ function start(data){
  // rows are what the table shows now: the built journeys, or the rows made for a chosen station.
  let rows=built;
  built.forEach((row,i)=>row._i=i);
- let key='',dir='ascending',all=false,number='',trainsAll=false;
+ let key='',dir='ascending',all=false,number='',trainsAll=false,currentSearch=location.search;
  const indexed=indexJourneys(data),{next,before,total}=journeyOptions(indexed),{stations,keys}=indexed,index=new Map(keys.map((key,i)=>[key,i])),any=from.options[0].textContent;
  const label=i=>{const [en,kr]=stations[i];return ko?kr:keys[i]===en?en:`${en} (${kr})`;};
  // Match a typed station only when its full name identifies one station across both languages.
@@ -94,6 +94,7 @@ function start(data){
   }
   function close(){list.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');active=-1;}
   function pick(value){
+   if(value!==select.value)number='';
    options(select===from?value:from.value,select===to?value:to.value);
    close();changed();
   }
@@ -175,8 +176,9 @@ function start(data){
     message.className='meta';message.setAttribute('role','status');message.textContent=noDirect(a,b);
     result.replaceChildren(message);number='';
    }
-   result.hidden=false;limit();
-  }else{result.hidden=true;number='';sort();}
+   result.hidden=false;
+  }else{result.hidden=true;number='';}
+  sort();
  }
  // Number search filters departures, not the route-wide figures or catalogue. Do not recompute the aggregate percentage here.
  // hidden means a nonmatch; over means a match beyond the current row cap. Reset the latter on each edit, not the former.
@@ -187,7 +189,11 @@ function start(data){
   for(const row of result.querySelectorAll('.rank-row')){row.hidden=train!==''&&row.dataset.num!==train;if(!row.hidden)matches.push(row);row.classList.remove('over');}
   matches.forEach((row,i)=>row.classList.toggle('over',!trainsAll&&i>=ROW_CAP));
   const total=result.querySelectorAll('.rank-row').length;
-  result.querySelector('#journeys-trains-count').textContent=(ko?'전체 {total}편 중 {n}편':`{n} of {total} ${total===1?'train':'trains'}`).replace('{n}',format(matches.length)).replace('{total}',format(total));
+  const summary=ko?`전체 ${format(total)}편 중 ${format(matches.length)}편`:`${format(matches.length)} of ${format(total)} ${total===1?'train':'trains'}`;
+  result.querySelector('#journeys-trains-count').textContent=train?`${ko?`열차 ${train}번`:`Train ${train}`} · ${summary}`:summary;
+  result.querySelector('#journeys-clear-number').hidden=!number.trim();
+  const page=result.querySelector('[data-journey]');
+  if(page)page.href=journeyTrainHref(page.dataset.journey,train);
   result.querySelector('#journeys-trains-empty').hidden=matches.length>0||train===null;
   const button=result.querySelector('.trains-more');
   if(button){button.hidden=trainsAll||matches.length<=ROW_CAP;button.textContent=ko?`전체 ${format(matches.length)}편 보기`:`Show all ${format(matches.length)} trains`;}
@@ -207,7 +213,7 @@ function start(data){
   sortSelect.value=key?`${key}:${dir}`:'num:descending';
  }
  // Show Reset and mark a chosen station whenever the page differs from its first state, and keep the address in step.
- function sync(){
+ function sync(push=false){
   reset.hidden=!(value(from)||value(to)||key||number.trim());
   from.classList.toggle('on',!!value(from));to.classList.toggle('on',!!value(to));
   const query=new URLSearchParams();
@@ -215,18 +221,37 @@ function start(data){
   if(value(to))query.set('to',value(to));
   if(number.trim())query.set('number',number.trim());
   if(key)query.set('sort',`${key}_${dir==='ascending'?'asc':'desc'}`);
-  const text=query.toString();
-  history.replaceState(history.state,'',location.pathname+(text?`?${text}`:'')+location.hash);
+  const text=query.toString(),search=text?`?${text}`:'',url=location.pathname+search+location.hash;
+  const state=history.state;
+  if(push)history.pushState(state?.fromSite?{fromSite:true}:null,'',url);
+  else history.replaceState(search===location.search?state:{...state,journeyList:null},'',url);
+  currentSearch=search;
   const languageSwitch=document.querySelector('.language-switch');
   if(languageSwitch){const address=new URL(languageSwitch.href);address.search=location.search;languageSwitch.href=address.href;}
  }
- function setPair(f,o,train=''){
-  // Opening another route link clears its old number; initial URL restore explicitly passes the saved number.
-  number=train;
-  options(f,o);changed();
+ function showResult(){
+  result.querySelector('.jr-heading')?.focus({preventScroll:true});
+  result.scrollIntoView({block:'start'});
+ }
+ // Rebuild the controls from the entry's URL and restore the position in the list it opened from.
+ function restore(){
+  const saved=history.state?.journeyList;
+  const query=new URLSearchParams(location.search),[k,d]=(query.get('sort')||'').split('_');
+  key='';dir='ascending';
+  if(heads.some(h=>h.dataset.key===k)&&(d==='asc'||d==='desc')){key=k;dir=d==='asc'?'ascending':'descending';}
+  number=query.get('number')||'';
+  all=!!saved?.all;
+  options(query.get('from')||'',query.get('to')||'');apply();sync();
+  if(saved)requestAnimationFrame(()=>{
+   [...body.querySelectorAll('a')].find(link=>link.href===saved.href)?.focus({preventScroll:true});
+   window.scrollTo({top:saved.top,behavior:'instant'});
+  });
  }
 // A long journey shows its first 40 trains; the button shows the rest and moves focus to the first new row.
  result.addEventListener('click',event=>{
+  if(event.target.id==='journeys-clear-number'){
+   number='';trainsAll=false;filterTrains();sync();result.querySelector('#journeys-number').focus();return;
+  }
   const button=event.target.closest('.trains-more');if(!button)return;
   const hidden=[...result.querySelectorAll('.rank-row.over')];trainsAll=true;filterTrains();hidden[0]?.focus();
  });
@@ -242,19 +267,23 @@ function start(data){
   if(key===k)dir=dir==='ascending'?'descending':'ascending';else{key=k;dir=h.dataset.first||(k==='share'?'descending':'ascending');}
   sort();sync();
  }));
- reset.addEventListener('click',()=>{from.value='';to.value='';number='';key='';dir='ascending';all=false;options();apply();sort();sync();});
+ reset.addEventListener('click',()=>{number='';key='';dir='ascending';options('','');changed();});
  // Intercept only an ordinary same-page primary click. Keep real hrefs and native modifier/middle-click behavior for new tabs.
  document.addEventListener('click',event=>{
   if(event.defaultPrevented||event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   const link=event.target.closest('a.rank-row, #journeys-rows a');if(!link)return;
   const url=new URL(link.href);if(url.origin!==location.origin||url.pathname!==location.pathname)return;
-  event.preventDefault();setPair(url.searchParams.get('from')||'',url.searchParams.get('to')||'');
-  document.querySelector('#find').scrollIntoView({behavior:'smooth',block:'start'});
+  event.preventDefault();
+  history.replaceState({...history.state,journeyList:{all,top:window.scrollY,href:link.href}},'');
+  number='';all=false;
+  options(url.searchParams.get('from')||'',url.searchParams.get('to')||'');apply();sync(true);
+  showResult();
  });
- // Restore the choices in the address; an unknown value is ignored.
- const query=new URLSearchParams(location.search),[k,d]=(query.get('sort')||'').split('_');
- if(heads.some(h=>h.dataset.key===k)&&(d==='asc'||d==='desc')){key=k;dir=d==='asc'?'ascending':'descending';}
- setPair(query.get('from')||'',query.get('to')||'',query.get('number')||'');
- sort();sync();
+ window.addEventListener('popstate',()=>{
+  if(location.search===currentSearch)return;
+  restore();
+  if(!result.hidden)showResult();
+ });
+ restore();
  form.hidden=false;status.hidden=false;
 }

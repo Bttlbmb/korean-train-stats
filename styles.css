@@ -43,6 +43,7 @@
 .trains-field select{width:100%;font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:7px 28px 7px 12px;min-height:36px;min-width:150px}
 .trains-field select.on{border-color:var(--ink)}.sort-field{display:none}
 .trains-status{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 16px;margin:18px 0 6px}.trains-status .meta{font-size:13px}
+.trains-status:has(#trains-clear-number),.jres .trains-status{gap:6px 24px}
 .trains-status a{font-size:13px;line-height:1.5}.trains-status button{position:relative;border:0;border-radius:0;background:none;padding:0;font-size:13px;line-height:1.5;color:var(--accent);text-decoration:underline;text-underline-offset:3px}.trains-status button::after{content:"";position:absolute;inset:-12px -10px}.trains-status button[hidden]{display:none}
 .trains-key{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;margin:12px 0 10px}.trains-key .legend{margin-top:0}
 .trains-table{width:100%;border-collapse:collapse;font-size:13px}
@@ -146,7 +147,7 @@ header{flex-wrap:wrap}.header-end{margin-left:auto;display:flex;align-items:cent
 /* All-stations page: a name search, and two header buttons that share the row on phones. */
 .trains-field input[type=search]{display:block;width:100%;max-width:420px;height:36px;font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:0 12px}
 .trains-field input[type=search].on{border-color:var(--ink)}.trains-field input[type=search]:focus{outline:2px solid var(--accent);outline-offset:1px}
-.jres .number-field{margin:14px 0 8px}.jr-count{margin:8px 0}
+.jres .number-field{margin:14px 0 8px}.jres .trains-status{margin:8px 0}
 .search-field{grid-column:1/-1}
 @media(max-width:700px){.search-field{grid-column:1/-1}.trains-field input[type=search]{max-width:none}}
 @media(max-width:700px){.trains-field input[type=search]{height:44px;font-size:15px}}
@@ -157,6 +158,7 @@ header{flex-wrap:wrap}.header-end{margin-left:auto;display:flex;align-items:cent
 .plain-link{color:inherit;text-decoration:none}
 /* All-journeys page: the panel for a chosen pair of stations (a line with the share, then rank rows), and the table's compact cells (scheduled time and train count move into the second line on phones). */
 .jres{border:1px solid var(--line);border-radius:8px;padding:12px 16px 14px;margin:16px 0 4px;background:var(--surface)}.jres[hidden]{display:none}
+.jr-heading{margin:0 0 4px;font-size:15px;font-weight:600;overflow-wrap:anywhere}
 .jr-fig{margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--muted)}.jr-fig b{color:var(--ink);font-weight:600}
 #journeys-note{margin:12px 0 0}
 /* The phone rule that shows three rows per list must not cut a journey's trains. */
@@ -194,7 +196,7 @@ header{flex-wrap:wrap}.header-end{margin-left:auto;display:flex;align-items:cent
 .journey-table td.times{display:none}
 @media(max-width:700px){.journey-table td.dep,.journey-table td.arr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.journey-table td.times{display:block}}
 /* The all-journeys panel: its figure line and, for a journey that has a page, an outlined button to it at the top right (a short label on phones). */
-.jr-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 16px}.jr-top .jr-fig{flex:1 1 0;min-width:0}
+.jr-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 16px}.jr-top>div{flex:1 1 0;min-width:0}
 .jr-top .nav-btn{gap:7px;flex:none}.jr-top .nav-btn svg{flex:none;width:13px;height:13px;display:block}.jr-top .sm{display:none}
 @media(max-width:560px){.jr-top .lg{display:none}.jr-top .sm{display:inline}}
 

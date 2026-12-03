@@ -3,13 +3,13 @@
 // A row's data-type can list several types (a station is served by more than one).
 // URL keys: types/from/calls/to/sort plus number for train tables, dep/arr (a departure or arrival hour, 0-23) for a journey page, or q for the station directory. Controls may be absent on a shared consumer.
 // replaceState avoids a history entry per edit; a shared URL or Back from a train restores the current choices, including language switches.
-import {stationSearchKey,trainNumberFilter} from './utils.js';
+import {stationSearchKey,trainNumberFilter,journeyTrainHref} from './utils.js';
 const ko=document.documentElement.lang==='ko';
 const form=document.querySelector('#trains-filters');
 if(form){
  const $=s=>document.querySelector(s),status=$('#trains-status'),count=$('#trains-count'),reset=$('#trains-reset'),none=$('#trains-empty'),body=$('#trains-rows'),
   from=$('#trains-from'),to=$('#trains-to'),calls=$('#trains-calls'),q=$('#stations-q'),number=$('#trains-number'),depHour=$('#trains-dep'),arrHour=$('#trains-arr'),bars=[...document.querySelectorAll('.hour-col[data-hour]')],sortSelect=$('#trains-sort'),heads=[...document.querySelectorAll('.trains-table th[data-key]')],boxes=[...form.querySelectorAll('input[type=checkbox]')],
-  journey=$('#trains-journey'),journeys=new Map([...(to?.options||[])].map(o=>[o.value,o.dataset.journey])),rows=[...body.children],format=n=>n.toLocaleString(ko?'ko-KR':'en'),stationLabels=new Map([from,to,calls].flatMap(select=>[...(select?.options||[])]).map(o=>[o.value,o.textContent])),value=select=>select?.value||'',hourOf=minutes=>minutes===''?null:Math.floor(minutes%1440/60);
+  clearNumber=$('#trains-clear-number'),journey=$('#trains-journey'),journeys=new Map([...(to?.options||[])].map(o=>[o.value,o.dataset.journey])),rows=[...body.children],format=n=>n.toLocaleString(ko?'ko-KR':'en'),stationLabels=new Map([from,to,calls].flatMap(select=>[...(select?.options||[])]).map(o=>[o.value,o.textContent])),value=select=>select?.value||'',hourOf=minutes=>minutes===''?null:Math.floor(minutes%1440/60);
  rows.forEach((row,i)=>row._i=i);
  let key='',dir='ascending',all=false;
  // A table whose body sets data-cap shows that many trains until the reader asks for all of them. The other rows stay in the page, and filters and sorting work on every row.
@@ -56,9 +56,12 @@ if(form){
    if(ok)n++;
   }
   for(const box of boxes)box.closest('label').querySelector('span').textContent=format(typeCounts.get(box.value).size);
-  count.textContent=(count.dataset.text||(ko?'전체 {total}편 중 {n}편':'{n} of {total} trains')).replace('{n}',format(n)).replace('{total}',format(rows.length));none.hidden=n>0||train===null;limit();
+  const summary=(count.dataset.text||(ko?'전체 {total}편 중 {n}편':'{n} of {total} trains')).replace('{n}',format(n)).replace('{total}',format(rows.length));
+  count.textContent=clearNumber&&train?`${ko?`열차 ${train}번`:`Train ${train}`} · ${summary}`:summary;
+  if(clearNumber)clearNumber.hidden=!number.value.trim();
+  none.hidden=n>0||train===null;limit();
   // A station page links to the journey page from the station to the one chosen, when there is one.
-  if(journey){const page=journeys.get(value(to));journey.hidden=!page;if(page){journey.href=page;journey.textContent=journey.dataset.text.replace('{to}',stationLabels.get(value(to)));}}
+  if(journey){const page=journeys.get(value(to));journey.hidden=!page;if(page){journey.href=journeyTrainHref(page,train);journey.textContent=journey.dataset.text.replace('{to}',stationLabels.get(value(to)));}}
  }
  // A missing share or time sorts last in either direction.
  function sort(){
@@ -81,7 +84,7 @@ if(form){
  // Show Reset and mark a chosen station whenever the table differs from its first state, and keep the address in step.
  function sync(){
   const unticked=boxes.some(b=>!b.checked);
-  reset.hidden=!(unticked||value(from)||value(to)||value(calls)||words()||number?.value.trim()||value(depHour)||value(arrHour)||key);
+  reset.hidden=!(unticked||value(from)||value(to)||value(calls)||words()||(!clearNumber&&number?.value.trim())||value(depHour)||value(arrHour)||key);
   from?.classList.toggle('on',!!value(from));to?.classList.toggle('on',!!value(to));calls?.classList.toggle('on',!!value(calls));q?.classList.toggle('on',!!words());
   number?.classList.toggle('on',!!number.value.trim());depHour?.classList.toggle('on',!!value(depHour));arrHour?.classList.toggle('on',!!value(arrHour));
   bars.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.hour===value(depHour))));
@@ -126,6 +129,9 @@ if(form){
  reset.addEventListener('click',()=>{
   boxes.forEach(b=>b.checked=true);if(from)from.value='';if(to)to.value='';if(calls)calls.value='';if(q)q.value='';if(number)number.value='';if(depHour)depHour.value='';if(arrHour)arrHour.value='';key='';all=false;dir='ascending';
   options();apply();sort();sync();
+ });
+ clearNumber?.addEventListener('click',()=>{
+  number.value='';apply();sync();number.focus();
  });
  // Restore the choices in the address; an unknown value is ignored.
  const query=new URLSearchParams(location.search),wanted=query.get('types')?.split(',').filter(t=>boxes.some(b=>b.value===t));

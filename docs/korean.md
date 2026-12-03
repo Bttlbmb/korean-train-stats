@@ -25,6 +25,7 @@ Railway labels follow the references below. Statistical labels describe this sit
 | First and last station filters, all-trains page | 출발역 · 종착역 | They match a train’s first and last station only; 도착역 would suggest any arrival stop. |
 | Station page filter “Going to” | 도착역 · 전체 역 | It matches any station the train calls at after this one, which is what 도착역 means. |
 | Train-number search | 열차 번호 · 예: 237 | Use the complete number within the current list. Normalization and URL state follow the shared search controls in `BUILD_NOTES.md`. |
+| Clear train number | 열차 번호 지우기 | Clears the number on the journey finder and journey page. The active filter is shown as 열차 N번 beside the result count. |
 | Retry a failed request | 다시 시도 | A loading failure is distinct from no matching journey or no recorded run. Retained figures keep their dates. |
 | A journey between two stations (all-journeys page) | 구간 · 출발역 · 도착역 | 전체 구간 is the page; the From and To dropdowns are 출발역 and 도착역 because any station may be chosen. 운행 구간 on the all-trains page means a train’s own route, so 구간 alone is the journey. Card notes say 도착역 도착 기록 중, never 두 번째 역. Unreviewed by a native reader. |
 | Typical scheduled time between two stations | 예정 소요 시간 | The median over the trains that serve the journey, from the timetable, not observed. 대표 was dropped because it reads as official. Uses hours and minutes from the same duration threshold as delay labels. |

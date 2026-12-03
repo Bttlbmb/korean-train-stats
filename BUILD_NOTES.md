@@ -54,6 +54,8 @@ An onward destination switches the station table to scheduled departure times. S
 
 The journey finder keeps both known stations in the URL when their pair has no direct trains in the reporting window.
 
+Opening a journey from the catalogue adds a browser history entry. Filter edits update the current entry.
+
 Train-number searches use the single group of digits in a query and ignore surrounding text. Queries containing multiple digit groups prompt the reader to enter one train number.
 
 ### Display thresholds
@@ -121,7 +123,9 @@ Each qualifying direction has its own page at `journey/<from>-to-<to>/`. The hea
 
 The finder uses the compact `journeys/pairs.json` produced by the build. It stores the latest timetable’s calls and arrival counts, with separate counts for pairs affected by older timetables. The build uses detailed counts and delay bands for dedicated pages. When the compact file fails to load, the catalogue remains available and the requested query survives a retry.
 
-A query such as `?from=Seoul&to=Busan&number=1` keeps the selected pair and number. Unique names retain their established URL values. Shared names use their station IDs to distinguish the choices. Ordinary clicks on journeys without a page open the panel, while modified clicks follow the link normally.
+A query such as `?from=Seoul&to=Busan&number=1` keeps the selected pair and number. Unique names retain their established URL values. Shared names use their station IDs to distinguish the choices. An ordinary click on a journey without its own page opens the panel and focuses the route heading. Back restores the list, its scroll position, and focus on the route link. Modified clicks follow the link normally.
+
+The Journey page links in the finder and on station pages carry a valid train number to the full page’s timetable. The finder clears the number when either station changes. Both journey views show the active number beside the train count. Clear train number removes that filter and keeps the other choices.
 
 ### Day and month archives
 
