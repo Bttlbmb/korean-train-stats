@@ -218,17 +218,21 @@ function reversedReports(stops=[],delays){
  }));
 }
 const hasArrivalNote=html=>html.includes('class="meta arrival-data-note"');
-// Even if nearly every arrival is more than 30 minutes late, those reports get arrows and retain their exact delays.
+// A large upper tail still gets arrows. Clipped early reports get hollow dots with their exact values.
 {
- const from='2026-10-01',to='2026-10-03',stops=[
+ const from='2026-10-01',to='2026-10-05',stops=[
   {station:'A',ordinal:0,arrival:null,departure:'09:00'},
   {station:'B',ordinal:1,arrival:'10:00'}];
  const train={type:'KTX',number:372,origin:'A',destination:'B',timetables:[{id:0,stops}],changes:[],
-  windows:{month:{from,to,days:3,runs:3,share_punctual:0,final_reported:3,final_on_time:0,typical_late_delay:31}},
-  runs:[30,31,40].map((delay,i)=>({date:`2026-10-0${i+1}`,status:'ok',timetable:0,delays:[null,delay]}))};
+  windows:{month:{from,to,days:5,runs:5,share_punctual:.4,final_reported:5,final_on_time:2,typical_late_delay:31}},
+  runs:[30,31,-2,-23,40].map((delay,i)=>({date:`2026-10-0${i+1}`,status:'ok',timetable:0,delays:[null,delay]}))};
  for(const locale of ['en','ko']){
   const html=renderTrain(train,[],null,locale),{delay,minutes}=localeUtils(locale);
   assert(html.includes(`class="rail-dot late" data-date="${from}"`));
+  assert(html.includes('class="rail-dot" data-date="2026-10-03"'));
+  const earlyDot=html.match(/<i class="rail-dot early" data-date="2026-10-04"[^>]*>/)?.[0]??'';
+  assert(earlyDot.includes(locale==='ko'?'23분 일찍 도착':'23 min early'));
+  assert(html.includes(locale==='ko'?'2분 넘게 일찍 도착':'More than 2 min early'));
   assert.deepEqual([...html.matchAll(/class="rail-dot late out" data-date="([^"]+)"/g)].map(match=>match[1]),['2026-10-02',to]);
   assert(html.includes(locale==='ko'?`${minutes(30)} 초과 지연`:`Later than ${minutes(30)}`));
   const cell=html.match(new RegExp(`<span data-date="${to}" class="day-cell[^>]*>`))?.[0]??'';
@@ -358,7 +362,7 @@ for(const [i,file] of trainFiles.entries()){
  const duration=longestText?.[1].match(/^(?:(\d+) h(?: (\d+) min)?|(\d+) min)$/);
  const displayedLongest=duration?Number(duration[3]??(60*Number(duration[1])+Number(duration[2]||0))):null;
  if(displayedLongest!==(longest>5?longest:null))fail('the longest-delay headline does not match the dated timetables');
- const dotsIn=row=>[(row.match(/class="rail-dot"/g)||[]).length,(row.match(/class="rail-dot late( out)?"/g)||[]).length];
+ const dotsIn=row=>[(row.match(/class="rail-dot(?: early)?"/g)||[]).length,(row.match(/class="rail-dot late( out)?"/g)||[]).length];
  for(const row of rows){
   const [onTime,late]=dotsIn(row),shown=row.match(/rail-share">([^<]*)</)[1],expected=row.includes('rail-origin')?'':onTime+late===0?'—':late===0?'100%':`${Math.min(99,Math.round(onTime/(onTime+late)*100))}%`;
   if(shown!==expected)fail(`a row shows ${shown} but its dots give ${expected}`);

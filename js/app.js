@@ -2,16 +2,23 @@
 const tooltip=document.querySelector('#tooltip');
 function bindDayStrip(){
  const strip=document.querySelector('.day-strip');if(!strip)return;
- const cells=[...strip.children];let active=-1;
+ const cells=[...strip.children],readout=document.querySelector('.train-day-readout');let active=-1;
  const rail=document.querySelector('.rail'),mark=i=>{rail?.querySelectorAll('.rail-dot').forEach(d=>d.classList.toggle('hl',i>=0&&d.dataset.date===cells[i].dataset.date));rail?.querySelector('.rail-run')?.remove();if(!rail||i<0)return;const o=rail.getBoundingClientRect(),p=[...rail.querySelectorAll('.rail-dot.hl')].map(d=>{const r=d.getBoundingClientRect();return [r.left+r.width/2-o.left,r.top+r.height/2-o.top];});if(p.length<2)return;rail.insertAdjacentHTML('beforeend',`<svg class="rail-run" width="${o.width}" height="${o.height}" aria-hidden="true"><path d="${p.map((q,k)=>(k?'L':'M')+q[0].toFixed(1)+','+q[1].toFixed(1)).join('')}"/></svg>`);};
  strip.addEventListener('pointerover',e=>{const c=e.target.closest('.day-cell');if(c)mark(cells.indexOf(c));});strip.addEventListener('pointerleave',()=>mark(active));
- const set=i=>{mark(i);active=i;cells.forEach((c,k)=>c.classList.toggle('on',k===i));if(i<0)tooltip.hidden=true;else showTip(cells[i]);};
+ const set=i=>{
+  mark(i);active=i;cells.forEach((c,k)=>c.classList.toggle('on',k===i));
+  readout.hidden=i<0;
+  readout.textContent=i<0?'':cells[i].dataset.tip.replace('\n',' · ');
+  tooltip.hidden=true;
+ };
+ strip.addEventListener('click',e=>{const i=cells.indexOf(e.target.closest('.day-cell'));if(i>=0)set(i===active?-1:i);});
  strip.addEventListener('keydown',e=>{const step={ArrowRight:1,ArrowLeft:-1}[e.key];if(step){e.preventDefault();set(Math.max(0,Math.min(cells.length-1,(active<0?(step>0?-1:cells.length):active)+step)));}else if(e.key==='Escape')set(-1);});
- strip.addEventListener('blur',()=>set(-1));
+ return ()=>mark(active);
 }
 function showTip(mark,event){if(!mark)return;tooltip.textContent=mark.dataset.tip;tooltip.hidden=false;const r=mark.getBoundingClientRect(),x=event?.clientX??r.left+r.width/2,y=event?.clientY??r.top+r.height;tooltip.style.left=Math.max(12,Math.min(innerWidth-tooltip.offsetWidth-12,x+14))+'px';tooltip.style.top=Math.max(12,Math.min(innerHeight-tooltip.offsetHeight-12,y+18))+'px';}
 document.addEventListener('pointerover',e=>showTip(e.target.closest('[data-tip]'),e));document.addEventListener('pointermove',e=>{if(e.target.closest('[data-tip]'))showTip(e.target.closest('[data-tip]'),e);});document.addEventListener('pointerout',e=>{if(e.target.closest('[data-tip]'))tooltip.hidden=true;});document.addEventListener('focusin',e=>showTip(e.target.closest('[data-tip]')));document.addEventListener('focusout',()=>tooltip.hidden=true);document.addEventListener('pointerdown',e=>{const mark=e.target.closest('[data-tip]');if(e.pointerType==='touch'&&mark)showTip(mark,e);else if(!mark)tooltip.hidden=true;});document.addEventListener('keydown',e=>{if(e.key==='Escape')tooltip.hidden=true;});
-bindDayStrip();
+document.addEventListener('click',e=>showTip(e.target.closest('.rail-dot[data-tip]'),e));
+const refreshDaySelection=bindDayStrip();
 // On a phone a stop's track is 78 to 130 px for a 17-minute axis, so the stacks of days with the same delay run into their neighbors. This lays the dots out again with the track's real width (a tighter grid and, under 100 px, smaller dots):
 // a stack keeps its minute unless a neighbor needs the room, and no dot crosses the dashed 5-minute line or leaves the track. The .out dots (later than the axis, with an arrow) stay at the track's end, in one stack of up to 5 arrows 5.5 px apart at every width (an arrowhead is about 5 px tall) whose extra columns step inward, and the other dots keep clear of them. The built page has the unpacked layout (see dotsHTML in train.js).
 function packRailDots(){
@@ -34,7 +41,14 @@ function packRailDots(){
  }
 }
 const rail=document.querySelector('.rail');
-if(rail){packRailDots();let frame;new ResizeObserver(()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(packRailDots);}).observe(rail);}
+if(rail){
+ packRailDots();
+ let frame;
+ new ResizeObserver(()=>{
+  cancelAnimationFrame(frame);
+  frame=requestAnimationFrame(()=>{packRailDots();refreshDaySelection?.();});
+ }).observe(rail);
+}
 if(document.querySelector('#trains-filters'))import('./trains-page.js');
 if(document.querySelector('#journeys-filters'))import('./journeys-page.js');
 if(document.querySelector('#stats-range'))import('./stats-page.js');

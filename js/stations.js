@@ -34,7 +34,11 @@ function tableRow(r,locale){
  return `<tr data-type="${r.types.join(' ')}" data-search="${esc(search)}" data-num="${r.trains}" data-route="${esc(ko?r.nameKo:r.name)}" data-share="${s==null?'':s}">`
   +`<td class="t"><a href="${href(r.id,locale)}">${label(r,locale)}</a></td><td class="r">${esc(types(r,locale))}</td><td class="arr">${ko?`${num(r.trains)}편`:`${num(r.trains)} ${r.trains===1?'train':'trains'}`}</td><td class="s">${bar(s)}</td></tr>`;
 }
-const SORTS=[['',['Name','이름 순']],['num:descending',['Most trains','정차 열차 많은 순']],['share:descending',['Within 5 min, highest','5분 이내 도착 비율 높은 순']],['share:ascending',['Within 5 min, lowest','5분 이내 도착 비율 낮은 순']]];
+const SORTS=[
+ ['',['Default order','기본 순서']],
+ ['route:ascending',['Station, A–Z','역 이름 오름차순']],['route:descending',['Station, Z–A','역 이름 내림차순']],
+ ['num:descending',['Most trains','정차 열차 많은 순']],['num:ascending',['Fewest trains','정차 열차 적은 순']],
+ ['share:descending',['Within 5 min, highest','5분 이내 도착 비율 높은 순']],['share:ascending',['Within 5 min, lowest','5분 이내 도착 비율 낮은 순']]];
 export function renderStations(rows,month,locale='en'){
  const ko=locale==='ko',{span:period,metaLine,backBtn}=localeUtils(locale),t=(en,kr)=>ko?kr:en;
  if(!rows?.length||!month?.from)return empty(t('No stations with a reported stop in the past month.','이 기간에 도착 기록이 있는 역이 없습니다.'));

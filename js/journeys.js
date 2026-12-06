@@ -207,7 +207,11 @@ export function resultHTML(stats,from,to,locale='en'){
  return `<div class="jr-top"><div><h3 class="jr-heading" tabindex="-1">${a} → ${b}</h3><p class="jr-fig">${lead}${took}</p></div>${page}</div>`
   +trainNumberSearch(locale,'journeys-number')+`<div class="trains-status"><p class="meta" id="journeys-trains-count" aria-live="polite"></p><button type="button" id="journeys-clear-number" hidden>${t('Clear train number','열차 번호 지우기')}</button></div><div class="rank-rows">${head}${rows}</div>${more}<p class="trains-empty" id="journeys-trains-empty" hidden>${t('No trains match this number.','이 번호와 일치하는 열차가 없습니다.')}</p>`;
 }
-const SORTS=[['num:descending',['Most trains','열차 많은 순']],['route:ascending',['Name','이름 순']],['share:descending',['Within 5 min, highest','5분 이내 도착 비율 높은 순']],['share:ascending',['Within 5 min, lowest','5분 이내 도착 비율 낮은 순']],['time:ascending',['Scheduled time, shortest','예정 소요 시간 짧은 순']]];
+const SORTS=[
+ ['num:descending',['Most trains','열차 많은 순']],['num:ascending',['Fewest trains','열차 적은 순']],
+ ['route:ascending',['Journey, A–Z','구간 이름 오름차순']],['route:descending',['Journey, Z–A','구간 이름 내림차순']],
+ ['share:descending',['Within 5 min, highest','5분 이내 도착 비율 높은 순']],['share:ascending',['Within 5 min, lowest','5분 이내 도착 비율 낮은 순']],
+ ['time:ascending',['Scheduled time, shortest','예정 소요 시간 짧은 순']],['time:descending',['Scheduled time, longest','예정 소요 시간 긴 순']]];
 // rows are the journeys of the table; all is how many journeys the search can answer (every pair of stations that some train links), which the header and the count state.
 export function renderJourneys(rows,month,locale='en',all=rows.length){
  const ko=locale==='ko',{span:period,metaLine,backBtn}=localeUtils(locale),t=(en,kr)=>ko?kr:en;
@@ -258,7 +262,11 @@ export function journeyPageInfo(r,month,locale='en'){
   description:`${a}에서 ${b}까지 열차 ${num(r.trains)}편: ${window} ${b} 도착 기록 ${num(r.arrivals)}건 중 ${pct0(r.share)}가 5분 이내에 도착했습니다. 출발 시간대별 지연을 확인하세요.`,crumbs:[{name:'전체 구간',to:'journeys/'},{name:`${a}에서 ${b}`}]};
  return {title:delaysTitle(`${a} → ${b} train`),description:fitting(140,`${a} to ${b} by train: ${pct0(r.share)} of arrivals were within 5 min of schedule over ${window} (${num(r.trains)} trains). See punctuality by departure hour.`,`${a} to ${b}: ${pct0(r.share)} of arrivals were within 5 min of schedule over ${window} (${num(r.trains)} trains). Punctuality by departure hour.`,`${a} to ${b}: ${pct0(r.share)} of arrivals were within 5 min of schedule over ${window} (${num(r.trains)} trains).`),crumbs:[{name:'All journeys',to:'journeys/'},{name:`${a} to ${b}`}]};
 }
-const JOURNEY_SORTS=[['',['Departs, earliest','출발 시각 빠른 순']],['arr:ascending',['Arrives, earliest','도착 시각 빠른 순']],['num:ascending',['Train number','열차 번호 순']],['share:descending',['Within 5 min, highest','5분 이내 도착 비율 높은 순']],['share:ascending',['Within 5 min, lowest','5분 이내 도착 비율 낮은 순']]];
+const JOURNEY_SORTS=[
+ ['',['Departs, earliest','출발 시각 빠른 순']],
+ ['arr:ascending',['Arrives, earliest','도착 시각 빠른 순']],['arr:descending',['Arrives, latest','도착 시각 늦은 순']],
+ ['num:ascending',['Train number, lowest','열차 번호 낮은 순']],['num:descending',['Train number, highest','열차 번호 높은 순']],
+ ['share:descending',['Within 5 min, highest','5분 이내 도착 비율 높은 순']],['share:ascending',['Within 5 min, lowest','5분 이내 도착 비율 낮은 순']]];
 // One train's row. The table has the all-trains page's controls (js/trains-page.js): number search, sorting, Reset, and the first ROW_CAP rows. The cell with class times repeats departure and arrival
 // as one line for phones, where the table is a list of two-line rows; css hides it on wide screens and the separate cells on phones.
 function journeyTrainRow(t,locale){

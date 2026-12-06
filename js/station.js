@@ -54,7 +54,12 @@ export function pageInfo(station,rows,month,locale='en'){
 }
 const href=(id,locale)=>`${locale==='ko'?'ko/':''}train/${encodeURIComponent(id)}/`,trainName=(r,locale)=>`${esc(locale==='ko'?localizeTrain(r).type:r.type)} ${esc(r.number)}`;
 const place=(name,locale)=>esc(locale==='ko'?stationName(name):name);
-const SORTS=[['',['Scheduled time','예정 시각 빠른 순']],['num:ascending',['Train number','열차 번호 순']],['share:descending',['Within 5 min, highest','5분 이내 도착 비율 높은 순']],['share:ascending',['Within 5 min, lowest','5분 이내 도착 비율 낮은 순']],['route:ascending',['Final destination','종착역 순']]];
+const SORTS=[
+ ['',['Default order','기본 순서']],
+ ['arr:ascending',['Scheduled time, earliest','예정 시각 빠른 순']],['arr:descending',['Scheduled time, latest','예정 시각 늦은 순']],
+ ['num:ascending',['Train number, lowest','열차 번호 낮은 순']],['num:descending',['Train number, highest','열차 번호 높은 순']],
+ ['share:descending',['Within 5 min, highest','5분 이내 도착 비율 높은 순']],['share:ascending',['Within 5 min, lowest','5분 이내 도착 비율 낮은 순']],
+ ['route:ascending',['Destination, A–Z','종착역 이름 오름차순']],['route:descending',['Destination, Z–A','종착역 이름 내림차순']]];
 function stationTime(time,offset,label){
  return `<small>${label}</small> ${time==null?'—':`<time datetime="${esc(time)}">${esc(time)}</time>${offset?`<sup>+${offset}</sup>`:''}`}`;
 }

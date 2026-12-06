@@ -51,6 +51,13 @@ for(const [file,html] of built){
  }
  const visible=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
  if(/\b(?:undefined|NaN|null)\b/.test(visible))fail(file,'invalid value in rendered markup');
+ const sort=html.match(/<select id="(?:trains|journeys)-sort">([\s\S]*?)<\/select>/)?.[1];
+ if(sort){
+  const options=new Set([...sort.matchAll(/<option value="([^"]*)"/g)].map(match=>match[1]));
+  for(const [,key] of html.matchAll(/<th [^>]*\bdata-key="([^"]+)"/g)){
+   if(!options.has(`${key}:ascending`)||!options.has(`${key}:descending`))fail(file,`mobile sort lacks a direction for ${key}`);
+  }
+ }
  for(const {tag,a} of parsed){
   const attr=['script','img','iframe','source'].includes(tag)?'src':['a','link'].includes(tag)?'href':null;
   if(!attr||!a[attr])continue;
@@ -65,7 +72,7 @@ for(const [file,html] of built){
  if(file.startsWith('ko/')&&!noindex){
   const en=built.get(file.slice(3));if(!en){fail(file,'missing English equivalent');continue;}
   pairs++;
-  for(const [label,pattern] of [['train dots',/<i class="rail-dot(?: late)?"[^>]*>/g],['delay buckets',/class="seg" style="flex:[^";]+;background:[^"]+/g]]){
+  for(const [label,pattern] of [['train dots',/<i class="rail-dot(?: [^"]+)?" data-date="[^"]+" style="[^"]*"/g],['delay buckets',/class="seg" style="flex:[^";]+;background:[^"]+/g]]){
    if(JSON.stringify(html.match(pattern)||[])!==JSON.stringify(en.match(pattern)||[]))fail(file,`${label} differ between languages`);
   }
   const headline=markup=>markup.match(/class="meta train-stats">.*?<b>([^<]+)<\/b>/s)?.[1];
