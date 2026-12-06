@@ -42,6 +42,8 @@ The home-server job exports `data/` from the latest production tree and keeps th
 
 One report counts for each arrival at a stop on a recorded trip. A punctual arrival is at most 5 minutes late, including early arrivals. Delay charts use five bands (within 5 minutes, 6–10, 11–20, 21–30, and over 30 minutes). The backend guide defines countable arrivals, the median delay when late, and the identities of train services. A train is identified by its number and display type. Separately numbered coupled services can share the same physical movement. These figures count reported services by ID.
 
+Reports above 30 minutes in the train page’s stop chart always use a right-pointing arrow, matching the highest delay band in the date strip.
+
 The rolling month includes the newest 30 completed operating dates. The Stats page also offers the newest complete date, the newest 7 completed dates, and all completed dates. A gap can extend the calendar range without adding a completed date. The date ranges and actual counts explain which reports enter each figure.
 
 Durations of 60 minutes or more use hours and minutes. Whole-percent headline and list figures reserve 100% for a perfect share. Journey delay-band labels round to the nearest whole percent. The front page shows decimal shares.
@@ -93,9 +95,9 @@ The lookup accepts a train number or station name. A unique match opens its page
 
 `train/<id>/` covers a train with a recorded run during the rolling month. The heading names the current route, the scheduled endpoint times, the number of stops, the date range, and the number of runs. Its figures give the overall punctuality share, punctual days at each trip’s final scheduled arrival, the typical delay when late, and the longest reported delay. Missing final arrivals do not count toward the final-stop figure.
 
-The stop chart follows the newest timetable. A report on an older timetable matches a row by station and visit number. The chart’s horizontal axis starts at −2 minutes and ends at the 97th percentile of displayed delays rounded up to a multiple of 5 minutes, with an end value of at least 15 minutes. A quiet line marks zero and a dashed line the punctuality cutoff. Dots at the end with outward arrows indicate delays beyond the drawing limit. They keep their actual values in the statistics. The chart’s header says that the times are scheduled.
+The stop chart follows the newest timetable. A report on an older timetable matches a row by station and visit number. The chart’s horizontal axis starts at −2 minutes. Its endpoint is the 97th percentile of displayed delays rounded up to a multiple of 5 minutes and kept between 15 and 30 minutes. A quiet line marks zero and a dashed line the punctuality cutoff. Dots at the end with outward arrows indicate delays beyond the drawing limit. They keep their actual values in the statistics. The chart’s header says that the times are scheduled.
 
-The date strip distinguishes complete dates without a run, unavailable lookups, missing final arrivals, uncollected dates, and timetable changes. It gives the final arrival delay when reported. The small route map is decorative and requires coordinates for every stop. It follows available track points.
+The date strip distinguishes complete dates without a run, unavailable lookups, missing final arrivals, uncollected dates, and timetable changes. It gives the final arrival delay when reported. The small route map is decorative and requires coordinates for every stop. It follows available track points and shows its credit below the map. Phones hide the entire figure.
 
 ### All trains
 

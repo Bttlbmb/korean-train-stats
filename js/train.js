@@ -65,8 +65,8 @@ export function renderTrain(train,allDays=[],stationIndex=null,locale='en',hasSt
  const finals=ok.map(finalFor).filter(v=>v!=null);
  const currentKeys=stopKeys(stops);
  const byStop=stops.map((s,i)=>{const key=currentKeys[i],pairs=ok.map(r=>[valuesFor(r,key),r.date]).filter(p=>p[0]!=null),values=pairs.map(p=>p[0]),dates=pairs.map(p=>p[1]),within=values.filter(v=>v<=5).length;return {...s,key,values,dates,within,share:values.length?within/values.length:null};});
- // The percentile limits drawing space only. Outlying reports remain in the statistics and are marked at the axis edge, not dropped.
- const all=byStop.flatMap(s=>s.values),max=Math.max(15,Math.ceil((percentile(all,.97)||15)/5)*5),x=v=>(Math.max(-2,Math.min(max,v))+2)/(max+2)*100;
+ // Cap the adaptive axis at 30 minutes so every report in the strip's highest delay band gets an arrow on the stop chart.
+ const all=byStop.flatMap(s=>s.values),max=Math.min(30,Math.max(15,Math.ceil((percentile(all,.97)||15)/5)*5)),x=v=>(Math.max(-2,Math.min(max,v))+2)/(max+2)*100;
  // The typical delay when late means nothing for a train with no late arrival, so the line leaves it out.
  const late=w.typical_late_delay==null?'':ko?stat(minutes(w.typical_late_delay),'5분 넘게 늦은 도착의 지연 시간 중앙값'):stat(delay(w.typical_late_delay),'typical delay when late');
  // The longest delay of any recorded stop on any day; like the typical delay, it is left out for a train that was never more than 5 minutes late.

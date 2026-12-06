@@ -218,6 +218,23 @@ function reversedReports(stops=[],delays){
  }));
 }
 const hasArrivalNote=html=>html.includes('class="meta arrival-data-note"');
+// Even if nearly every arrival is more than 30 minutes late, those reports get arrows and retain their exact delays.
+{
+ const from='2026-10-01',to='2026-10-03',stops=[
+  {station:'A',ordinal:0,arrival:null,departure:'09:00'},
+  {station:'B',ordinal:1,arrival:'10:00'}];
+ const train={type:'KTX',number:372,origin:'A',destination:'B',timetables:[{id:0,stops}],changes:[],
+  windows:{month:{from,to,days:3,runs:3,share_punctual:0,final_reported:3,final_on_time:0,typical_late_delay:31}},
+  runs:[30,31,40].map((delay,i)=>({date:`2026-10-0${i+1}`,status:'ok',timetable:0,delays:[null,delay]}))};
+ for(const locale of ['en','ko']){
+  const html=renderTrain(train,[],null,locale),{delay,minutes}=localeUtils(locale);
+  assert(html.includes(`class="rail-dot late" data-date="${from}"`));
+  assert.deepEqual([...html.matchAll(/class="rail-dot late out" data-date="([^"]+)"/g)].map(match=>match[1]),['2026-10-02',to]);
+  assert(html.includes(locale==='ko'?`${minutes(30)} 초과 지연`:`Later than ${minutes(30)}`));
+  const cell=html.match(new RegExp(`<span data-date="${to}" class="day-cell[^>]*>`))?.[0]??'';
+  assert(cell.includes('background:var(--d5)')&&cell.includes(locale==='ko'?`종착역 도착 지연: ${delay(40)}`:`Final stop: ${delay(40)}`));
+ }
+}
 // Equal minute readings, overnight schedules, missing reports, and departure-only origins do not flag arrivals.
 {
  const stops=['22:00','23:50','00:00','00:10'].map((arrival,ordinal)=>({ordinal,arrival,arrival_day_offset:ordinal>=2?1:0}));
