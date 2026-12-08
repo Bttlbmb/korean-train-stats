@@ -34,7 +34,7 @@ The build uses the same render modules in Node and in the browser. It writes fin
 
 GitHub Actions checks pushes to `main` and `production`. Production builds supply the Pages artifact and have deployment permissions. To release a website change, start a separate checkout at the latest `origin/production`, cherry-pick the intended code commits, and run the checks above. Push with `git push origin HEAD:production`. If a daily update lands first, repeat from the new production tip.
 
-The home-server job exports `data/` from the latest production tree and keeps that tree’s website code. Daily publication replaces production history with a single commit. Development history stays on `main`. The website build that generates both languages’ archive pages must be in production before updating the home server to the JSON-only archive exporter. The backend guide owns the daily job and its checks.
+The AlphaVPS job starts from the latest `production` tree and replaces `data/` with a new export. Daily publication replaces production history with a single commit. Development history stays on `main`. GitHub Actions deploys the build to GitHub Pages. The backend guide owns the scheduled job, its server configuration, and its checks.
 
 `CNAME` names the custom domain. The project uses a DNS-only Cloudflare record. Keep the Naver Search Advisor verification tag in `index.html`.
 
