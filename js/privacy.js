@@ -37,7 +37,7 @@ export function renderPrivacy(locale='en'){
   </section>
   <section>
    <h2>문의</h2>
-   <p>Korean Train Stats는 Max Nurnus가 운영합니다. 개인정보 관련 문의나 요청은 ${email}으로 보내 주세요.</p>
+   <p>Korean Train Stats는 <a href="https://maxnurnus.com">Max Nurnus</a>가 운영합니다. 개인정보 관련 문의나 요청은 ${email}으로 보내 주세요.</p>
   </section>`:`
   <section>
    <h2>Website statistics</h2>
@@ -57,7 +57,7 @@ export function renderPrivacy(locale='en'){
   </section>
   <section>
    <h2>Contact</h2>
-   <p>Max Nurnus runs Korean Train Stats. For privacy questions or requests, email ${email}.</p>
+   <p>Korean Train Stats is run by <a href="https://maxnurnus.com">Max Nurnus</a>. For privacy questions or requests, get in touch via ${email}.</p>
   </section>`;
  return `<article class="privacy"><div class="train-intro train-lead">${backBtn}<h1>${heading(locale)}</h1></div>${notice}</article>`;
 }
