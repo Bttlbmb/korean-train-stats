@@ -92,10 +92,10 @@ const moved=(oldAddress,address)=>{for(const ko of [false,true]){const to=SITE+(
 write(buildMarker,markerText);
 const publicFiles=['CNAME','app.html','favicon.svg','logo.svg','og.png','og-ko.png','robots.txt','styles.css','tokens.css'];
 for(const file of publicFiles)fs.copyFileSync(path.join(root,file),path.join(site,file));
-for(const [dir,extension] of [['data','.json'],['js','.js']])
+for(const [dir,pattern] of [['data',/\.json$/],['js',/\.js$/],['fonts',/^(?:plex\.css|OFL\.txt|[\w.-]+\.woff2)$/]])
  fs.cpSync(path.join(root,dir),path.join(site,dir),{recursive:true,filter:source=>{
   const entry=fs.lstatSync(source),name=path.basename(source);
-  return !name.startsWith('.')&&(entry.isDirectory()||(entry.isFile()&&name.endsWith(extension)));
+  return !name.startsWith('.')&&(entry.isDirectory()||(entry.isFile()&&pattern.test(name)));
  }});
 const alternate=address=>`  <link rel="alternate" hreflang="en" href="${SITE}${address}">\n  <link rel="alternate" hreflang="ko" href="${SITE}ko/${address}">\n  <link rel="alternate" hreflang="x-default" href="${SITE}${address}">`;
 // Derive both archive languages and the front-page links from complete calendar months.
@@ -123,9 +123,7 @@ function page(address,info,main,locale='en',front=false,dataset=null){
 ${info.noindex?'  <meta name="robots" content="noindex">\n':''}  <link rel="canonical" href="${SITE}${local}">
 ${alternate(address)}
 ${preview(info,local,ko)}
-${dataset?`  <script type="application/ld+json">${JSON.stringify(dataset).replaceAll('<','\\u003c')}</script>\n`:''}${breadcrumbs(info.crumbs,ko,local)}  <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600${ko?'':'&text=%E2%86%92'}&display=swap" rel="stylesheet">
+${dataset?`  <script type="application/ld+json">${JSON.stringify(dataset).replaceAll('<','\\u003c')}</script>\n`:''}${breadcrumbs(info.crumbs,ko,local)}  <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts/plex.css">
   <link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="styles.css">
 ${front&&ko?`  <script id="korean-stations" type="application/json">${stationJSON}</script>`:''}
   <script type="module" src="js/${front?'start':'app'}.js"></script>

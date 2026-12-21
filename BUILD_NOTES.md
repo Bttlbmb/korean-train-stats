@@ -40,6 +40,8 @@ The AlphaVPS job starts from the latest `production` tree and replaces `data/` w
 
 ## Definitions and decisions
 
+The site serves IBM Plex Sans and IBM Plex Sans KR from `fonts/` in normal weights 400, 500, and 600. The browser selects the subsets it needs using the Unicode ranges in `fonts/plex.css`. The [font license](fonts/OFL.txt) ships with the files. Builds need no network access for fonts.
+
 The owner chose server-side page counts without a browser analytics script. The backend’s `BUILD_NOTES.md` covers website analytics and daily email reports.
 
 The footer links to [Privacy](https://koreantrainstats.com/privacy/) or [개인정보 처리방침](https://koreantrainstats.com/ko/privacy/) after the update time. Both notices and their sitemap entries use the revision date in `js/privacy.js`.

@@ -22,7 +22,4 @@
   --gutter:clamp(16px,4vw,36px);
   color-scheme:light;
 }
-/* IBM Plex Sans KR is requested for one character only, the arrow, which IBM Plex Sans lacks; no Korean text is shown.
-   Google Fonts:
-   https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap */
 body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased}

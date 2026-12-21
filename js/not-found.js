@@ -8,5 +8,4 @@ if(location.pathname.startsWith('/ko/')){
  const brand=document.querySelector('.brand');if(brand)brand.href='/ko/';
  const privacy=document.querySelector('.privacy-link');
  if(privacy){privacy.href='/ko/privacy/';privacy.textContent='개인정보 처리방침';}
- const font=document.createElement('link');font.rel='stylesheet';font.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap';document.head.append(font);
 }

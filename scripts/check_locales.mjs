@@ -21,9 +21,26 @@ const local=url=>{const p=decodeURIComponent(new URL(url).pathname).slice(1);ret
 const exists=file=>fs.existsSync(path.join(out,file));
 const ids=file=>new Set([...built.get(file).matchAll(/\bid=["']([^"']+)["']/g)].map(m=>m[1]));
 const hasClass=(a,name)=>(a.class||'').split(/\s+/).includes(name);
+// Font URLs resolve against the stylesheet, even on deep pages and the shared 404.
+const fontCSS=fs.readFileSync(path.join(out,'fonts/plex.css'),'utf8');
+if(!exists('fonts/OFL.txt'))fail('fonts','missing font license');
+const faces=new Set();
+for(const [,block] of fontCSS.matchAll(/@font-face\s*\{([^}]+)\}/g)){
+ const family=block.match(/font-family:\s*['"]([^'"]+)/)?.[1],weight=block.match(/font-weight:\s*(\d+)/)?.[1];
+ const file=block.match(/src:\s*url\(['"]?([\w.-]+\.woff2)['"]?\)/)?.[1];
+ if(!file||!exists('fonts/'+file))fail('fonts/plex.css',`missing local font for ${family} ${weight}: ${file}`);
+ else faces.add(family+' '+weight);
+}
+for(const family of ['IBM Plex Sans','IBM Plex Sans KR'])for(const weight of [400,500,600])
+ if(!faces.has(family+' '+weight))fail('fonts/plex.css',`missing ${family} ${weight}`);
+for(const file of files(out).filter(f=>/\.(css|js)$/.test(f)))
+ if(/fonts\.(googleapis|gstatic)\.com/i.test(fs.readFileSync(file,'utf8')))fail(file,'external Google Fonts request');
 const canonicalURLs=new Set();let pages=0,links=0,resources=0,alternates=0,pairs=0,moves=0;
 for(const [file,html] of built){
  const parsed=tags(html),url=address(file),base=new URL(parsed.find(t=>t.tag==='base')?.a.href||url,url);
+ if(/fonts\.(googleapis|gstatic)\.com/i.test(html))fail(file,'external Google Fonts request');
+ if(html.includes('tokens.css')&&!parsed.some(t=>t.tag==='link'&&t.a.rel==='stylesheet'&&new URL(t.a.href,base).href===SITE+'fonts/plex.css'))
+  fail(file,'missing local font stylesheet');
  const lang=parsed.find(t=>t.tag==='html')?.a.lang;
  const canonical=parsed.filter(t=>t.tag==='link'&&t.a.rel==='canonical').map(t=>new URL(t.a.href,base).href);
  // A pointer page (the old address of a station or journey that took a name) is not indexable itself: its refresh and canonical must name a built page that is not a pointer.
