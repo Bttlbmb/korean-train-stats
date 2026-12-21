@@ -212,6 +212,17 @@ header{flex-wrap:wrap}.header-end{margin-left:auto;display:flex;align-items:cent
 /* Pages other than the front page repeat the three page buttons above the footer at 640 px and below, where the header hides them. */
 .footer-nav{display:none}
 @media(max-width:640px){.footer-nav{display:flex;gap:8px;margin-bottom:8px}.footer-nav .nav-btn{flex:1;justify-content:center;min-height:44px}}
+.privacy-link{white-space:nowrap}
+@media(max-width:640px){
+ .privacy-link{position:relative}
+ .privacy-link::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:44px;width:100%;min-width:44px}
+}
+/* Privacy notice */
+.privacy section{max-width:76ch;text-wrap:pretty}
+.privacy section+section{margin-top:24px}
+.privacy h2{font-size:18px;margin-bottom:8px}
+.privacy a{overflow-wrap:anywhere}
+@media(min-width:561px){.privacy section{margin-left:40.4px}}
 /* Journey page: how to read and use the hour chart, under its bars. */
 .chart-hint{margin-top:10px}
 /* Front page lookup row: the question lines up with the periods' first two columns and the field with their charts. The Search button is the page's one filled control. */

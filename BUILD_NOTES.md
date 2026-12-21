@@ -42,6 +42,8 @@ The AlphaVPS job starts from the latest `production` tree and replaces `data/` w
 
 The owner chose server-side page counts without a browser analytics script. The backend’s `BUILD_NOTES.md` covers website analytics and daily email reports.
 
+The footer links to [Privacy](https://koreantrainstats.com/privacy/) or [개인정보 처리방침](https://koreantrainstats.com/ko/privacy/) after the update time. Both notices and their sitemap entries use the revision date in `js/privacy.js`.
+
 One report counts for each arrival at a stop on a recorded trip. A punctual arrival is at most 5 minutes late, including early arrivals. Delay charts use five bands (within 5 minutes, 6–10, 11–20, 21–30, and over 30 minutes). The backend guide defines countable arrivals, the median delay when late, and the identities of train services. A train is identified by its number and display type. Separately numbered coupled services can share the same physical movement. These figures count reported services by ID.
 
 Reports above 30 minutes in the train page’s stop chart always use a right-pointing arrow, matching the highest delay band in the date strip. Hollow dots mark reports clipped at the early end of the chart.

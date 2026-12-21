@@ -38,6 +38,16 @@ for(const [file,html] of built){
  const noindex=!!refresh||parsed.some(t=>t.tag==='meta'&&t.a.name==='robots'&&/\bnoindex\b/.test(t.a.content||''));
  if(lang!==(file.startsWith('ko/')?'ko':'en'))fail(file,'HTML language does not match the address');
  if(!noindex){pages++;for(const u of canonical)canonicalURLs.add(u);}
+ if(!refresh&&!file.endsWith('app.html')){
+  const notice=SITE+(lang==='ko'?'ko/':'')+'privacy/';
+  if(url===notice){
+   if(!html.includes('href="mailto:hello@koreantrainstats.com"'))fail(file,'missing privacy contact');
+  }else{
+   const footer=html.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1]||'';
+   const links=tags(footer).filter(t=>t.tag==='a'&&new URL(t.a.href,base).href===notice);
+   if(links.length!==1)fail(file,'expected one privacy link in the footer for this language');
+  }
+ }
  if(!refresh&&!['404.html','app.html'].includes(file.replace(/^ko\//,''))){
   if(canonical.length!==1||canonical[0]!==url)fail(file,'canonical does not name this page');
   const identity=url.slice(SITE.length).replace(/^ko\//,'');
@@ -105,6 +115,11 @@ for(const [u,lastmod] of entries){
  if(!canonicalURLs.has(u))fail('sitemap',`URL has no indexable built page: ${u}`);
  const p=u.slice(SITE.length),other=SITE+(p.startsWith('ko/')?p.slice(3):'ko/'+p);
  if(!urls.has(other))fail('sitemap',`missing language equivalent for ${u}`);
+ if(/^(?:ko\/)?privacy\/$/.test(p)){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(lastmod)||!built.get(local(u))?.includes(`<time datetime="${lastmod}">`))
+   fail('sitemap',`${u} does not match the privacy notice revision date`);
+  continue;
+ }
  const month=p.match(/^(?:ko\/)?(\d{4})-(\d\d)\/$/),day=p.match(/^(?:ko\/)?day\/(\d{4}-\d\d-\d\d)\/$/)?.[1];
  const expected=day||(month?new Date(Date.UTC(+month[1],+month[2],0)).toISOString().slice(0,10):meta.last_complete_date??undefined);
  if(lastmod!==expected)fail('sitemap',`${u} has date ${lastmod}, expected ${expected}`);

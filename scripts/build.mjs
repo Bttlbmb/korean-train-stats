@@ -12,6 +12,7 @@ import {stationList,renderStations,pageInfo as stationsInfo} from '../js/station
 import {journeyData,indexJourneys,compactJourneyData,pageable,journeysAt,journeyPath,pairStats,renderJourneys,renderJourney,journeyPageInfo,journeysCard,journeysFrom,pageInfo as journeysInfo} from '../js/journeys.js';
 import {renderStats,pageInfo as statsInfo} from '../js/stats.js';
 import {monthFigures,renderMonth,pageInfo as monthInfo} from '../js/month.js';
+import {privacyUpdated,renderPrivacy,pageInfo as privacyInfo} from '../js/privacy.js';
 import {esc} from '../js/utils.js';
 import {stationAddresses,addressed} from './addresses.mjs';
 import {localeUtils,configureKoreanStations} from '../js/locale.js';
@@ -131,7 +132,7 @@ ${front&&ko?`  <script id="korean-stations" type="application/json">${stationJSO
 </head><body>
   <a class="skip" href="${local}#main">${ko?'본문으로 바로가기':'Skip to content'}</a>
   <div class="page"><header id="header"><a class="brand" href="${home}"><img src="logo.svg" alt="" width="26" height="26"><span>Korean Train Stats</span></a><div class="header-end">${pagesNav(ko,address,front)}${languageSwitch(address,ko)}</div></header>
-  <main id="main" tabindex="-1">${main}</main><footer id="footer">${front?archiveLine(monthKeys,locale):pagesNav(ko,address,false,'','footer-nav')}${localeUtils(locale).footer(meta)}</footer></div>
+  <main id="main" tabindex="-1">${main}</main><footer id="footer">${front?archiveLine(monthKeys,locale):pagesNav(ko,address,false,'','footer-nav')}${info.footer??localeUtils(locale).footer(meta)}</footer></div>
   <div id="tooltip" role="tooltip" hidden></div>
 </body></html>\n`;
 }
@@ -178,6 +179,7 @@ function directory(address,info,render,titles){
  for(const [i,locale] of locales.entries())write(`${prefixFor(locale)}${address}index.html`,page(address,info(locale)||emptyInfo(titles[i]),render(locale),locale));
  if(info('en'))addresses.push(address);
 }
+directory('privacy/',privacyInfo,renderPrivacy);
 // Eligibility determines both emitted pages and historical links. Old day records remain readable when their train no longer has a page.
 for(const [id,train] of trainData){
  if(!pageInfo(train))continue;
@@ -252,9 +254,17 @@ fallback=fallback.replace('</head>','<script type="module" src="/js/not-found.js
 write('404.html',fallback);
 write('ko/app.html',fs.readFileSync(path.join(root,'app.html'),'utf8').replace('<html lang="en">','<html lang="ko">').replace('<head>','<head>\n  <base href="../">').replace('`train/${train}/`','`ko/train/${train}/`').replace('`day/${day}/`','`ko/day/${day}/`').replace(":'./'",":'ko/'").replace('href="./"','href="ko/"'));
 // List the actual emitted addresses in both languages.
-// Daily archives and complete months retain their own dates; rolling pages use last_complete_date, not the observation timestamp.
-const stamp=meta.last_complete_date?`<lastmod>${meta.last_complete_date}</lastmod>`:'';
-const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+addresses.flatMap(address=>['', 'ko/'].map(prefix=>`<url><loc>${SITE}${prefix}${address}</loc>${/^day\//.test(address)?`<lastmod>${address.split('/')[1]}</lastmod>`:/^\d{4}-\d{2}\/$/.test(address)?`<lastmod>${months.get(address.slice(0,-1)).days.at(-1).date}</lastmod>`:stamp}</url>`)).join('\n')+'\n</urlset>\n';
+// Only rolling pages change with each new completed operating date.
+function lastModified(address){
+ if(address==='privacy/')return privacyUpdated;
+ if(address.startsWith('day/'))return address.split('/')[1];
+ const month=months.get(address.slice(0,-1));
+ return month?month.days.at(-1).date:meta.last_complete_date;
+}
+const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+addresses.flatMap(address=>{
+ const date=lastModified(address);
+ return ['', 'ko/'].map(prefix=>`<url><loc>${SITE}${prefix}${address}</loc>${date?`<lastmod>${date}</lastmod>`:''}</url>`);
+}).join('\n')+'\n</urlset>\n';
 write('sitemap.xml',sitemap);
 // Check ownership again before the swap. If the second rename fails, restore the previous build.
 if(buildOutput(requested)!==out)throw Error('Build output path changed');
@@ -271,4 +281,4 @@ catch(error){
  }
  throw error;
 }
-console.log(`Built both languages: front page, ${trainPages.size} trains, train list, ${stationPages} stations, station list, ${journeyRows.length} journeys with pages, ${dayData.size} days, and ${monthKeys.length} months${hasStats?', and the stats page':''}.`);
+console.log(`Built both languages: front page, privacy page, ${trainPages.size} trains, train list, ${stationPages} stations, station list, ${journeyRows.length} journeys with pages, ${dayData.size} days, and ${monthKeys.length} months${hasStats?', and the stats page':''}.`);

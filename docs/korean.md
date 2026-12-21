@@ -1,6 +1,6 @@
 # Korean language
 
-The Korean site lives under `/ko/`, with an equivalent for every English front, train, train-list, station, all-stations, journey, all-journeys, Stats, day, and month page. Header language links keep the current page and the applicable list filters and sorting, including train-number search and a journey query whose data failed to load. Run `python3 scripts/preview.py` and open <http://127.0.0.1:8765/ko/>. The normal publishing build generates both languages.
+Every English page has a Korean version under `/ko/`. Header language links keep the current page and the applicable list filters and sorting, including train-number search and a journey query whose data failed to load. Run `python3 scripts/preview.py` and open <http://127.0.0.1:8765/ko/>. The normal publishing build generates both languages.
 
 ## Glossary
 
