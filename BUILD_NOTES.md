@@ -32,13 +32,31 @@ The build uses the same render modules in Node and in the browser. It writes fin
 
 `node scripts/build.mjs [output-directory]` defaults to `_site/`. Put custom output under `artifacts/` or outside the checkout. The build accepts a new or empty directory. It marks a successful build as its own before replacing that directory on later runs. A rendering failure leaves the previous successful build available.
 
-GitHub Actions checks pushes to `main` and `production`. Production builds supply the Pages artifact and have deployment permissions. To release a website change, start a separate checkout at the latest `origin/production`, cherry-pick the intended code commits, and run the checks above. Push with `git push origin HEAD:production`. If a daily update lands first, repeat from the new production tip.
-
-The AlphaVPS job starts from the latest `production` tree and replaces `data/` with a new export. Daily publication replaces production history with a single commit. Development history stays on `main`. GitHub Actions deploys the build to GitHub Pages. The backend guide owns the scheduled job, its server configuration, and its checks.
+GitHub Actions checks pushes to `main` and `production`. Only `production` deploys to GitHub Pages. The daily job takes the released website files from `production`, refreshes `data/` from the database, and replaces the branch with a single commit without parents. It does not release new code from `main`.
 
 `CNAME` names the custom domain `koreantrainstats.com`. The analytics Worker needs Cloudflare’s proxy enabled for that domain. Keep the Naver Search Advisor verification tag in `index.html`.
 
+### Release a website change
+
+1. Review and push the complete release to `main` first. Keep unfinished changes on a separate branch. Include scripts, styles, workflows, assets, and the station aliases in `scripts/station-addresses.json`.
+2. Fetch both branches. Compare the proposed release with the current site using `git diff origin/production origin/main -- . ':(exclude)data'`. Preserve and review any unexpected changes before proceeding.
+3. In a clean, disposable checkout at the approved `origin/main`, record the production tip with `previous=$(git rev-parse origin/production)`. Bring across only the current export with `git restore --source="$previous" --staged --worktree -- data`. Check that the staged differences from `main` are confined to `data/` and run the [website checks](#preview-and-checks).
+4. Create a single release commit with `release=$(git commit-tree "$(git write-tree)" -m "Korean Train Stats site")`. Publish it with `git push --force-with-lease="refs/heads/production:${previous:?}" origin "${release:?}:refs/heads/production"`. If the branch moved, restart from the new tip. Never override a failed lease.
+5. The existing publication marker still identifies the previous release. Run the backend’s `scripts/publish_only.sh` against the verified current archive to refresh it, or let the next daily job do so. Confirm deployment, the marker, and the next backup.
+
+### Backup coverage
+
+With the branch exclusion enabled, a successful backup retains `main` and omits the generated `production` branch. The check expects `main` as the default branch and a single parentless release on `production`. Outside `data/`, paths, file modes, and contents must match. The text of the regular root files `AGENTS.md` and `BUILD_NOTES.md` may differ. Changes to those guides alone need no release.
+
+On both branches, `data/` accepts only regular, non-executable files at the known JSON export paths, including `data/publication.json`. Coordinate new export paths with the backup check before release. Never keep a unique input in `data/`.
+
+A missing branch, a different default, or a failed comparison raises a backup alert. The backup job tries to retain the full mirror for review. Inspect both tips before acting. A release in progress can briefly leave different code on the two branches. Preserve unique work, review it on `main`, and complete the release. If an older manual release has a parent commit, the next daily publication normally replaces it with a parentless commit. Review any remaining history alert and confirm a successful backup.
+
+The backend’s `BUILD_NOTES.md` explains how to rebuild a missing release from the database and a compatible version of `main`. The rebuilt site can differ from the exact historical release.
+
 ## Definitions and decisions
+
+The `main` branch holds the authoritative website source. Each [release](#release-a-website-change) pairs that source with the latest generated data.
 
 The site serves IBM Plex Sans and IBM Plex Sans KR from `fonts/` in normal weights 400, 500, and 600. The browser selects the subsets it needs using the Unicode ranges in `fonts/plex.css`. The [font license](fonts/OFL.txt) ships with the files. Builds need no network access for fonts.
 
